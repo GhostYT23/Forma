@@ -1,25 +1,47 @@
 name: Forma checks
 on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forma-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  core:
+  verify:
     runs-on: macos-15
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - run: swift test
-  ios:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build iOS simulator
+      # Download the exact event commit. This also supports SHA-256 repositories.
+      - name: Fetch source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/forma.tar.gz"
+          tar -xzf "$RUNNER_TEMP/forma.tar.gz" --strip-components=1
+      - name: Check that the Xcode project is reproducible
+        run: |
+          cp -R Forma.xcodeproj "$RUNNER_TEMP/expected.xcodeproj"
+          python3 Scripts/generate_project.py
+          diff -ru "$RUNNER_TEMP/expected.xcodeproj" Forma.xcodeproj
+      - name: Test FormaCore
+        run: swift test -c release
+      - name: Build app and widget
         run: xcodebuild -project Forma.xcodeproj -scheme Forma -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-      - name: Pick an available iPhone simulator
+      - name: Pick an available iPhone
         run: |
           python3 - <<'PY'
-          import json,subprocess,os
-          data=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))
-          devices=[d for runtime,items in data['devices'].items() if 'iOS-' in runtime for d in items if d['name'].startswith('iPhone')]
-          assert devices, 'Install an iOS simulator runtime'
-          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('SIMULATOR_ID='+devices[0]['udid']+'\n')
+          import json, os, subprocess
+          from pathlib import Path
+          runtimes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          phones = [device for runtime, devices in runtimes["devices"].items()
+                    if "iOS-" in runtime for device in devices if device["name"].startswith("iPhone")]
+          if not phones:
+              raise SystemExit("Install an iPhone simulator runtime")
+          with Path(os.environ["GITHUB_ENV"]).open("a") as output:
+              print("SIMULATOR_ID=" + phones[0]["udid"], file=output)
           PY
-      - name: UI smoke tests
-        run: xcodebuild -project Forma.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO test
+      - name: Run UI tests
+        run: xcodebuild -project Forma.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test

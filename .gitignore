@@ -6,3 +6,7 @@ xcuserdata/
 .DS_Store
 .live/
 Scripts/usda-source.zip
+__pycache__/
+*.xcresult
+*.mobileprovision
+*.p12
