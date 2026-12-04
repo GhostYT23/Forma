@@ -1,0 +1,9 @@
+{
+  "source": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "release": "SR Legacy April 2018",
+  "archiveSHA256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "catalogSHA256": "ca2714c29068668f3e623a1e2c81d865ec28b4d750b55130fe90418c7718b0d4",
+  "recordCount": 7793,
+  "translatedNames": 191,
+  "license": "CC0-1.0"
+}

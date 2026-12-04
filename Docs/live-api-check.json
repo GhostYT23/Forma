@@ -1,0 +1,12 @@
+[
+  {
+    "endpoint": "/api/v3/product/3017620422003.json",
+    "status": 200,
+    "bytes": 143077
+  },
+  {
+    "endpoint": "/cgi/search.pl?search_terms=yogurt&search_simple=1&action=process&json=1&page_size=2",
+    "status": 200,
+    "bytes": 79007
+  }
+]

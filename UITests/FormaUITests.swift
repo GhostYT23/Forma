@@ -1,0 +1,127 @@
+import XCTest
+
+final class FormaUITests: XCTestCase {
+  private var app: XCUIApplication!
+  override func setUpWithError() throws { continueAfterFailure = false }
+  func launch(reset: Bool = true, dark: Bool = false, largeText: Bool = false) {
+    app = XCUIApplication()
+    app.launchArguments = ["--uitesting"]
+    if reset { app.launchArguments.append("--reset-uitests") }
+    if dark { app.launchArguments += ["-AppleInterfaceStyle", "Dark"] }
+    if largeText {
+      app.launchArguments += [
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      ]
+    }
+    app.launch()
+  }
+  func onboard() {
+    let begin = app.buttons["Inizia con Forma"]
+    XCTAssertTrue(begin.waitForExistence(timeout: 20))
+    for _ in 0..<8 where !begin.isHittable { app.swipeUp() }
+    begin.tap()
+    XCTAssertTrue(app.tabBars.buttons["Diario"].waitForExistence(timeout: 10))
+  }
+  func testChickenDiaryAndRelaunchPersistence() {
+    launch()
+    onboard()
+    app.tabBars.buttons["Diario"].tap()
+    let add = app.buttons["add-Pranzo"]
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    for _ in 0..<4 where !add.isHittable { app.swipeUp() }
+    add.tap()
+    let search = app.searchFields.firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 5))
+    search.tap()
+    search.typeText("pollo\n")
+    let chicken = app.buttons.matching(
+      NSPredicate(format: "label CONTAINS %@", "Petto di pollo senza pelle e ossa, crudo")
+    ).firstMatch
+    XCTAssertTrue(chicken.waitForExistence(timeout: 10))
+    chicken.tap()
+    let quantity = app.textFields["food-amount"]
+    XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+    quantity.tap()
+    let count = (quantity.value as? String)?.count ?? 3
+    quantity.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count) + "180")
+    app.buttons["Aggiungi al pasto"].tap()
+    let entry = app.buttons.matching(
+      NSPredicate(format: "label CONTAINS %@", "Petto di pollo senza pelle e ossa, crudo")
+    ).firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    app.terminate()
+    launch(reset: false)
+    XCTAssertTrue(app.tabBars.buttons["Diario"].waitForExistence(timeout: 20))
+    app.tabBars.buttons["Diario"].tap()
+    XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts.matching(identifier: "216 kcal").firstMatch.exists)
+  }
+  func testWeekJumpAndTodayWaterUseDifferentDates() {
+    launch()
+    onboard()
+    app.tabBars.buttons["Diario"].tap()
+    let today = app.buttons["day-today"]
+    app.buttons["day-back-week"].tap()
+    XCTAssertTrue(today.waitForExistence(timeout: 3))
+    for _ in 0..<6 { app.buttons["day-forward-one"].tap() }
+    XCTAssertTrue(today.exists)
+    app.buttons["day-forward-one"].tap()
+    XCTAssertFalse(today.exists)
+    app.buttons["day-back-week"].tap()
+
+    app.tabBars.buttons["Oggi"].tap()
+    let addWater = app.buttons["Aggiungi 250 millilitri d’acqua"]
+    for _ in 0..<5 where !addWater.isHittable { app.swipeUp() }
+    addWater.tap()
+    let updated = NSPredicate(format: "label BEGINSWITH %@", "250")
+    let total = app.staticTexts["today-water"]
+    XCTAssertTrue(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: updated, object: total)],
+                                 timeout: 5) == .completed)
+
+    app.tabBars.buttons["Aggiungi"].tap()
+    app.buttons["Aggiungi acqua"].tap()
+    XCTAssertTrue(today.waitForExistence(timeout: 3))
+    XCTAssertFalse(app.staticTexts["250 ml"].exists)
+    today.tap()
+    XCTAssertTrue(app.staticTexts["250 ml"].waitForExistence(timeout: 3))
+  }
+
+  func testNutrientCategoriesRevealDetails() {
+    launch()
+    onboard()
+    app.tabBars.buttons["Analisi"].tap()
+    let nutrients = app.buttons["Vitamine, minerali e copertura"]
+    for _ in 0..<4 where !nutrients.isHittable { app.swipeUp() }
+    nutrients.tap()
+    XCTAssertTrue(app.navigationBars["Nutrienti"].waitForExistence(timeout: 5))
+    let nutrient = app.buttons["nutrient-b1"]
+    XCTAssertFalse(nutrient.exists)
+    app.buttons["Vitamine"].tap()
+    for _ in 0..<4 where !nutrient.isHittable { app.swipeUp() }
+    nutrient.tap()
+    XCTAssertTrue(app.navigationBars["Vitamina B1"].waitForExistence(timeout: 3))
+    XCTAssertTrue(app.staticTexts["Nessun dato"].exists)
+  }
+
+  func testUnknownBarcodeDoesNotCrash() {
+    launch()
+    onboard()
+    app.tabBars.buttons["Aggiungi"].tap()
+    app.buttons["Cerca un alimento"].tap()
+    let code = app.textFields["barcode-input"]
+    XCTAssertTrue(code.waitForExistence(timeout: 5))
+    code.tap()
+    code.typeText("123")
+    app.buttons["Cerca codice"].tap()
+    XCTAssertTrue(
+      app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "EAN-8")).firstMatch
+        .waitForExistence(timeout: 5))
+  }
+  func testDarkModeAndLargeTextOnboarding() {
+    launch(dark: true, largeText: true)
+    onboard()
+    XCTAssertTrue(app.tabBars.buttons["Oggi"].exists)
+    app.tabBars.buttons["Analisi"].tap()
+    XCTAssertTrue(app.navigationBars["Analisi"].exists)
+  }
+}

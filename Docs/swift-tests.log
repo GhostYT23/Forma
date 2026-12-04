@@ -1,0 +1,163 @@
+[0/1] Planning build
+Building for production...
+[0/3] Write sources
+[1/3] Write swift-version--183687F21E9C1C81.txt
+[3/4] Compiling FormaCore Catalog.swift
+[3/5] Write Objects.LinkFileList
+[4/5] Linking FormaCorePackageTests.xctest
+Build complete! (10.35s)
+Test Suite 'All tests' started at 2026-11-20 19:36:45.523
+Test Suite 'release.xctest' started at 2026-11-20 19:36:45.524
+Test Suite 'CatalogScopeTests' started at 2026-11-20 19:36:45.524
+Test Case 'CatalogScopeTests.testCannotRemoveOnlyVisibleMeal' started at 2026-11-20 19:36:45.524
+Test Case 'CatalogScopeTests.testCannotRemoveOnlyVisibleMeal' passed (0.001 seconds)
+Test Case 'CatalogScopeTests.testFavoriteScopeAppliedBeforeLimit' started at 2026-11-20 19:36:45.525
+Test Case 'CatalogScopeTests.testFavoriteScopeAppliedBeforeLimit' passed (0.622 seconds)
+Test Suite 'CatalogScopeTests' passed at 2026-11-20 19:36:46.147
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.623 (0.623) seconds
+Test Suite 'CoreTests' started at 2026-11-20 19:36:46.147
+Test Case 'CoreTests.testAssessmentRequiresCompleteKnownDays' started at 2026-11-20 19:36:46.147
+Test Case 'CoreTests.testAssessmentRequiresCompleteKnownDays' passed (0.0 seconds)
+Test Case 'CoreTests.testAssistanceWarmupAndIncompleteExcluded' started at 2026-11-20 19:36:46.148
+Test Case 'CoreTests.testAssistanceWarmupAndIncompleteExcluded' passed (0.0 seconds)
+Test Case 'CoreTests.testBarcodeCanonicalization' started at 2026-11-20 19:36:46.148
+Test Case 'CoreTests.testBarcodeCanonicalization' passed (0.001 seconds)
+Test Case 'CoreTests.testCatalogProvenanceAndMissingNutrients' started at 2026-11-20 19:36:46.149
+Test Case 'CoreTests.testCatalogProvenanceAndMissingNutrients' passed (0.563 seconds)
+Test Case 'CoreTests.testCopyDayAndOrphanValidation' started at 2026-11-20 19:36:46.711
+Test Case 'CoreTests.testCopyDayAndOrphanValidation' passed (0.0 seconds)
+Test Case 'CoreTests.testCopyNewIdentity' started at 2026-11-20 19:36:46.712
+Test Case 'CoreTests.testCopyNewIdentity' passed (0.0 seconds)
+Test Case 'CoreTests.testCoverageIncludesKnownZero' started at 2026-11-20 19:36:46.712
+Test Case 'CoreTests.testCoverageIncludesKnownZero' passed (0.0 seconds)
+Test Case 'CoreTests.testDayGoalsOverride' started at 2026-11-20 19:36:46.712
+Test Case 'CoreTests.testDayGoalsOverride' passed (0.0 seconds)
+Test Case 'CoreTests.testFutureAndCorruptArchivesPreserved' started at 2026-11-20 19:36:46.712
+Test Case 'CoreTests.testFutureAndCorruptArchivesPreserved' passed (0.001 seconds)
+Test Case 'CoreTests.testHistoricalSnapshotAndEdit' started at 2026-11-20 19:36:46.713
+Test Case 'CoreTests.testHistoricalSnapshotAndEdit' passed (0.0 seconds)
+Test Case 'CoreTests.testInvalidBarcodes' started at 2026-11-20 19:36:46.713
+Test Case 'CoreTests.testInvalidBarcodes' passed (0.0 seconds)
+Test Case 'CoreTests.testInvalidInputs' started at 2026-11-20 19:36:46.713
+Test Case 'CoreTests.testInvalidInputs' passed (0.0 seconds)
+Test Case 'CoreTests.testInvalidRecipes' started at 2026-11-20 19:36:46.714
+Test Case 'CoreTests.testInvalidRecipes' passed (0.0 seconds)
+Test Case 'CoreTests.testLocaleInput' started at 2026-11-20 19:36:46.714
+Test Case 'CoreTests.testLocaleInput' passed (0.0 seconds)
+Test Case 'CoreTests.testMoveMealPreservesHistory' started at 2026-11-20 19:36:46.714
+Test Case 'CoreTests.testMoveMealPreservesHistory' passed (0.0 seconds)
+Test Case 'CoreTests.testNoPrematureRounding' started at 2026-11-20 19:36:46.714
+Test Case 'CoreTests.testNoPrematureRounding' passed (0.0 seconds)
+Test Case 'CoreTests.testOFFKJAndUnknownProduct' started at 2026-11-20 19:36:46.715
+Test Case 'CoreTests.testOFFKJAndUnknownProduct' passed (0.0 seconds)
+Test Case 'CoreTests.testOFFNormalizationAndDeclaredCalories' started at 2026-11-20 19:36:46.715
+Test Case 'CoreTests.testOFFNormalizationAndDeclaredCalories' passed (0.0 seconds)
+Test Case 'CoreTests.testOFFSearchDeduplication' started at 2026-11-20 19:36:46.715
+Test Case 'CoreTests.testOFFSearchDeduplication' passed (0.0 seconds)
+Test Case 'CoreTests.testPartialAggregation' started at 2026-11-20 19:36:46.715
+Test Case 'CoreTests.testPartialAggregation' passed (0.0 seconds)
+Test Case 'CoreTests.testPartialPropagation' started at 2026-11-20 19:36:46.715
+Test Case 'CoreTests.testPartialPropagation' passed (0.0 seconds)
+Test Case 'CoreTests.testPersistenceRoundtrip' started at 2026-11-20 19:36:46.715
+Test Case 'CoreTests.testPersistenceRoundtrip' passed (0.004 seconds)
+Test Case 'CoreTests.testRealCatalogAndChicken' started at 2026-11-20 19:36:46.719
+Test Case 'CoreTests.testRealCatalogAndChicken' passed (0.535 seconds)
+Test Case 'CoreTests.testRecipeServingAndUnknownIngredients' started at 2026-11-20 19:36:47.254
+Test Case 'CoreTests.testRecipeServingAndUnknownIngredients' passed (0.0 seconds)
+Test Case 'CoreTests.testRecipeYieldAndHistoricalSnapshot' started at 2026-11-20 19:36:47.255
+Test Case 'CoreTests.testRecipeYieldAndHistoricalSnapshot' passed (0.001 seconds)
+Test Case 'CoreTests.testRoutineResetsIDsAndCompletion' started at 2026-11-20 19:36:47.255
+Test Case 'CoreTests.testRoutineResetsIDsAndCompletion' passed (0.0 seconds)
+Test Case 'CoreTests.testScalingAndMissingVersusZero' started at 2026-11-20 19:36:47.255
+Test Case 'CoreTests.testScalingAndMissingVersusZero' passed (0.0 seconds)
+Test Case 'CoreTests.testSearchAccentsCaseAndTypo' started at 2026-11-20 19:36:47.256
+Test Case 'CoreTests.testSearchAccentsCaseAndTypo' passed (0.594 seconds)
+Test Case 'CoreTests.testSearchPerformance' started at 2026-11-20 19:36:47.850
+CATALOG_BENCHMARK six queries seconds: 0.0030788183212280273
+Test Case 'CoreTests.testSearchPerformance' passed (0.504 seconds)
+Test Case 'CoreTests.testTimezoneAndDST' started at 2026-11-20 19:36:48.354
+Test Case 'CoreTests.testTimezoneAndDST' passed (0.006 seconds)
+Test Case 'CoreTests.testVolumeDoesNotConvertToMass' started at 2026-11-20 19:36:48.360
+Test Case 'CoreTests.testVolumeDoesNotConvertToMass' passed (0.0 seconds)
+Test Case 'CoreTests.testWorkoutVolumeAndEstimate' started at 2026-11-20 19:36:48.360
+Test Case 'CoreTests.testWorkoutVolumeAndEstimate' passed (0.0 seconds)
+Test Suite 'CoreTests' passed at 2026-11-20 19:36:48.360
+	 Executed 32 tests, with 0 failures (0 unexpected) in 2.212 (2.212) seconds
+Test Suite 'LivePayloadTests' started at 2026-11-20 19:36:48.360
+Test Case 'LivePayloadTests.testRealStagingBarcodePayload' started at 2026-11-20 19:36:48.360
+Test Case 'LivePayloadTests.testRealStagingBarcodePayload' passed (0.009 seconds)
+Test Case 'LivePayloadTests.testRealStagingSearchPayload' started at 2026-11-20 19:36:48.369
+Test Case 'LivePayloadTests.testRealStagingSearchPayload' passed (0.003 seconds)
+Test Suite 'LivePayloadTests' passed at 2026-11-20 19:36:48.372
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'LocalStaplesTests' started at 2026-11-20 19:36:48.372
+Test Case 'LocalStaplesTests.testChickenOnFreshLaunchBeforeAnyFoodIsLogged' started at 2026-11-20 19:36:48.372
+Test Case 'LocalStaplesTests.testChickenOnFreshLaunchBeforeAnyFoodIsLogged' passed (0.552 seconds)
+Test Case 'LocalStaplesTests.testCommonItalianNamesAndPluralForms' started at 2026-11-20 19:36:48.923
+Test Case 'LocalStaplesTests.testCommonItalianNamesAndPluralForms' passed (0.455 seconds)
+Test Case 'LocalStaplesTests.testOldDiarySnapshotDoesNotOverrideNewCatalogTitle' started at 2026-11-20 19:36:49.378
+Test Case 'LocalStaplesTests.testOldDiarySnapshotDoesNotOverrideNewCatalogTitle' passed (0.444 seconds)
+Test Suite 'LocalStaplesTests' passed at 2026-11-20 19:36:49.823
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.451 (1.451) seconds
+Test Suite 'NetworkTests' started at 2026-11-20 19:36:49.823
+Test Case 'NetworkTests.test404AndServerFailure' started at 2026-11-20 19:36:49.823
+Test Case 'NetworkTests.test404AndServerFailure' passed (0.005 seconds)
+Test Case 'NetworkTests.test429HonorsRetryAfter' started at 2026-11-20 19:36:49.828
+Test Case 'NetworkTests.test429HonorsRetryAfter' passed (0.001 seconds)
+Test Case 'NetworkTests.testOfflineSearchImmediatelyAfterRemoteLimit' started at 2026-11-20 19:36:49.829
+Test Case 'NetworkTests.testOfflineSearchImmediatelyAfterRemoteLimit' passed (0.48 seconds)
+Test Case 'NetworkTests.testRepeatedProductUsesCacheAndOtherBarcodeStillRespectsThrottle' started at 2026-11-20 19:36:50.309
+Test Case 'NetworkTests.testRepeatedProductUsesCacheAndOtherBarcodeStillRespectsThrottle' passed (0.001 seconds)
+Test Case 'NetworkTests.testRetryAfterShortDelayAndHTTPDate' started at 2026-11-20 19:36:50.310
+Test Case 'NetworkTests.testRetryAfterShortDelayAndHTTPDate' passed (0.002 seconds)
+Test Case 'NetworkTests.testSearchCachePreventsDuplicateRequests' started at 2026-11-20 19:36:50.312
+Test Case 'NetworkTests.testSearchCachePreventsDuplicateRequests' passed (0.001 seconds)
+Test Case 'NetworkTests.testUnavailableServerIsNotReportedAsRateLimit' started at 2026-11-20 19:36:50.312
+Test Case 'NetworkTests.testUnavailableServerIsNotReportedAsRateLimit' passed (0.001 seconds)
+Test Suite 'NetworkTests' passed at 2026-11-20 19:36:50.313
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.49 (0.49) seconds
+Test Suite 'OptimizationTests' started at 2026-11-20 19:36:50.313
+Test Case 'OptimizationTests.testDuplicateMeasurementIDsRejectedBeforeWrite' started at 2026-11-20 19:36:50.313
+Test Case 'OptimizationTests.testDuplicateMeasurementIDsRejectedBeforeWrite' passed (0.001 seconds)
+Test Case 'OptimizationTests.testEnergyRangeHandlesClockChangeAndDistinguishesZeroFromUnknown' started at 2026-11-20 19:36:50.314
+Test Case 'OptimizationTests.testEnergyRangeHandlesClockChangeAndDistinguishesZeroFromUnknown' passed (0.001 seconds)
+Test Case 'OptimizationTests.testLimitedBrowseMatchesFullPersonalizedOrder' started at 2026-11-20 19:36:50.315
+Test Case 'OptimizationTests.testLimitedBrowseMatchesFullPersonalizedOrder' passed (0.488 seconds)
+Test Case 'OptimizationTests.testNewItalianStaplesAndRenamedFood' started at 2026-11-20 19:36:50.802
+Test Case 'OptimizationTests.testNewItalianStaplesAndRenamedFood' passed (0.434 seconds)
+Test Case 'OptimizationTests.testPeriodCountsUniqueDaysAndRanksKnownValuesIncludingZero' started at 2026-11-20 19:36:51.236
+Test Case 'OptimizationTests.testPeriodCountsUniqueDaysAndRanksKnownValuesIncludingZero' passed (0.0 seconds)
+Test Case 'OptimizationTests.testPreviousWorkoutExcludesFutureUnfinishedAndWarmups' started at 2026-11-20 19:36:51.236
+Test Case 'OptimizationTests.testPreviousWorkoutExcludesFutureUnfinishedAndWarmups' passed (0.0 seconds)
+Test Case 'OptimizationTests.testRecordChangesEncodeOnlyTouchedRecordsAndRetainSchema' started at 2026-11-20 19:36:51.237
+Test Case 'OptimizationTests.testRecordChangesEncodeOnlyTouchedRecordsAndRetainSchema' passed (0.005 seconds)
+Test Suite 'OptimizationTests' passed at 2026-11-20 19:36:51.242
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.929 (0.929) seconds
+Test Suite 'StatisticsTests' started at 2026-11-20 19:36:51.242
+Test Case 'StatisticsTests.testEnergyDoesNotFillMissingDaysWithZero' started at 2026-11-20 19:36:51.242
+Test Case 'StatisticsTests.testEnergyDoesNotFillMissingDaysWithZero' passed (0.001 seconds)
+Test Case 'StatisticsTests.testRollingWindowDoesNotBridgeLargeGap' started at 2026-11-20 19:36:51.243
+Test Case 'StatisticsTests.testRollingWindowDoesNotBridgeLargeGap' passed (0.001 seconds)
+Test Case 'StatisticsTests.testWeightAveragesDaysNotAllSamples' started at 2026-11-20 19:36:51.244
+Test Case 'StatisticsTests.testWeightAveragesDaysNotAllSamples' passed (0.001 seconds)
+Test Suite 'StatisticsTests' passed at 2026-11-20 19:36:51.245
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'TimingTests' started at 2026-11-20 19:36:51.245
+Test Case 'TimingTests.testRepresentativeWorkload' started at 2026-11-20 19:36:51.245
+TIMING load 0.418822721 seconds
+TIMING search9 0.022544283 seconds
+TIMING search9 0.021323568 seconds
+TIMING search9 0.020402934 seconds
+TIMING energy90 0.000959442 seconds
+TIMING energy90 0.000736808 seconds
+TIMING energy90 0.000643397 seconds
+Test Case 'TimingTests.testRepresentativeWorkload' passed (0.509 seconds)
+Test Suite 'TimingTests' passed at 2026-11-20 19:36:51.754
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.509 (0.509) seconds
+Test Suite 'release.xctest' passed at 2026-11-20 19:36:51.754
+	 Executed 57 tests, with 0 failures (0 unexpected) in 6.228 (6.228) seconds
+Test Suite 'All tests' passed at 2026-11-20 19:36:51.754
+	 Executed 57 tests, with 0 failures (0 unexpected) in 6.228 (6.228) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
