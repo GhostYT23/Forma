@@ -1,7 +1,7 @@
 import Foundation
 
 /// A snapshot is replaced only if the other copy still matches the last successful exchange.
-public enum SnapshotDecision: Equatable {
+public enum SnapshotDecision: Equatable, Sendable {
   case current, upload, download, conflict
 
   public static func compare(local: AppState, remote: AppState?, baseline: AppState?) -> Self {

@@ -60,7 +60,8 @@ def configs(prefix, base):
         settings["SWIFT_OPTIMIZATION_LEVEL"] = "-Onone" if debug else "-O"
         settings["DEBUG_INFORMATION_FORMAT"] = "dwarf" if debug else "dwarf-with-dsym"
         if debug:
-            settings.update(SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG", ENABLE_TESTABILITY="YES")
+            settings.update(SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG", ENABLE_TESTABILITY="YES",
+                            ONLY_ACTIVE_ARCH="YES")
         refs.append(obj(prefix + mode, "XCBuildConfiguration", buildSettings=settings, name=mode))
     return obj(prefix + "List", "XCConfigurationList", buildConfigurations=refs,
                defaultConfigurationIsVisible=0, defaultConfigurationName="Release")
