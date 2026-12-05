@@ -348,8 +348,15 @@ struct CustomFoodView: View {
   @State private var brand = ""
   @State private var basis: FoodBasis = .g
   @State private var values: [String: String] = [:]
+  @State private var readingLabel = false
+  @State private var loaded = false
   var body: some View {
     Form {
+      Section {
+        Button { readingLabel = true } label: {
+          Label("Leggi etichetta nutrizionale", systemImage: "text.viewfinder")
+        }
+      }
       Section("Identità") {
         TextField("Nome alimento", text: $name)
         TextField("Marca (facoltativa)", text: $brand)
@@ -385,7 +392,15 @@ struct CustomFoodView: View {
           name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
       }
     }
+    .sheet(isPresented: $readingLabel) {
+      NutritionLabelScan { importedBasis, importedValues in
+        basis = importedBasis
+        values = importedValues
+      }
+    }
     .onAppear {
+      guard !loaded else { return }
+      loaded = true
       if let f = existing {
         name = f.name
         brand = f.brand ?? ""

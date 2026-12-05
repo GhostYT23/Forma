@@ -13,6 +13,7 @@ import UIKit
   }
 }
 struct RootView: View {
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(Store.self) private var store
   var body: some View {
     @Bindable var store = store
@@ -36,6 +37,15 @@ struct RootView: View {
         MainTabs()
       }
     }.task { await store.start() }.tint(.green)
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .active, store.ready {
+          store.refreshWidget()
+          store.cloudSync.request(store)
+        }
+      }
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+        if store.ready { store.refreshWidget() }
+      }
       .disabled(store.saving)
       .overlay(alignment: .top) {
         if store.saving {

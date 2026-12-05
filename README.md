@@ -1,17 +1,22 @@
 # Forma — nutrizione e allenamenti per iOS
 
-Prima versione nativa SwiftUI, iOS 18+, local-first e senza account. Il progetto contiene codice operativo e un catalogo reale; non è una demo con dati di diario inventati. **Non è ancora una release commerciale verificata su iPhone.**
+Forma è un’app SwiftUI per iOS 18 e versioni successive. Tiene il diario, gli allenamenti e gli obiettivi in SwiftData sul dispositivo. La sincronizzazione tra dispositivi è facoltativa.
 
-## Apri e installa
+## Avvio in Xcode
 
-1. Estrai l’archivio. Apri **`Forma.xcodeproj`**, nella cartella `Forma`, con Xcode 16 o successivo (Swift 6).
-2. Seleziona lo schema **Forma**. Il package locale `FormaCore` viene risolto automaticamente: non servono CocoaPods, XcodeGen o chiavi API.
-3. Per il simulatore, scegli un iPhone con iOS 18 o successivo e premi **⌘R**. Il simulatore permette di provare diario e ricerca, ma non la fotocamera reale.
-4. Per il tuo iPhone: collegalo al Mac, autorizza il computer e abilita la modalità sviluppatore quando iOS lo richiede. In **target Forma → Signing & Capabilities** seleziona il tuo **Team** e lascia **Automatically manage signing**. Se il bundle identifier è già occupato, cambia `it.giacomo.Forma` in un identificativo univoco.
-5. Seleziona il dispositivo e premi **⌘R**. Con un account Apple gratuito la firma per uso personale ha limiti di durata: quando scade, esegui nuovamente da Xcode. Non cancellare l’app per aggiornarla: usa nuovamente Run con lo stesso bundle identifier per preservare i dati.
-6. Al primo avvio conferma o modifica gli obiettivi. I numeri iniziali sono esempi, non una stima personalizzata.
+1. Clona la repo e apri `Forma.xcodeproj` con Xcode 16 o successivo. Lo schema **Forma** compila l’app, il package locale FormaCore e l’estensione widget.
+2. Per il simulatore seleziona un iPhone con iOS 18 o successivo. Per installare su iPhone seleziona lo stesso team in **Signing & Capabilities** per l’app e per il widget.
+3. Il profilo dell’app deve abilitare **HealthKit**, **iCloud / CloudKit** (container `iCloud.it.giacomo.Forma`) e **App Groups** (`group.it.giacomo.Forma`). App ed estensione devono appartenere al medesimo App Group. Un team nuovo deve registrare identificatori disponibili nel proprio account Apple Developer. Se li cambi, allinea i due entitlements, il gruppo usato dal widget e gli identificatori bundle nel generatore, poi rigenera il progetto.
+4. Per distribuire la sincronizzazione, crea il primo archivio nell’ambiente CloudKit Development, verifica il tipo `FormaSnapshot` e pubblica il suo schema in Production dalla CloudKit Console prima di TestFlight.
 
-Il file ZIP contiene anche `Package.swift`: aprirlo da solo mostra il nucleo Swift, **non l’app iOS**. Per l’app apri il `.xcodeproj`.
+## Integrazioni
+
+| Funzione | Come usarla |
+| --- | --- |
+| Salute | Apri **Oggi → Impostazioni → Salute** e tocca **Leggi da Salute**. Forma mostra passi, energia attiva e ultima pesata di oggi secondo i permessi concessi. |
+| Etichette | Nella creazione di un alimento personale apri lo scanner dell’etichetta, scatta una foto o sceglila dalla libreria. Controlla base, valori e unità prima di salvare. |
+| Widget | Dalla schermata Home aggiungi il widget di Forma per vedere energia e acqua di oggi. Apri l’app almeno una volta per popolarlo. |
+| Sincronizzazione | In **Impostazioni → Sincronizzazione iCloud**, abilita il servizio sui dispositivi dello stesso account Apple. Su una nuova installazione puoi accedere a iCloud anche dalla schermata di benvenuto. Se hai modificato entrambe le copie offline, Forma chiede quale archivio completo conservare. Puoi esportare prima la copia locale in JSON. |
 
 ## Prima prova concreta
 
@@ -36,11 +41,14 @@ Il file ZIP contiene anche `Package.swift`: aprirlo da solo mostra il nucleo Swi
 - Peso con misurazioni multiple, media giornaliera e media mobile dei giorni osservati; acqua e grafici calorici.
 - Obiettivi generali o specifici per data, modalità chiara/scura, controlli nativi con Dynamic Type, export JSON e cancellazione dei dati.
 
-## Verifiche e limiti della consegna
+## Struttura della repo
 
-Leggi `Docs/VALIDATION.md` per i risultati effettivamente eseguiti. Il nucleo Swift viene compilato e testato su Linux; i sorgenti dell’app sono controllati sintatticamente. **Questi controlli non sostituiscono una compilazione iOS.** In questo ambiente non sono disponibili Xcode, SDK iOS o simulatore Apple: build completa, test UI, fotocamera, SwiftData su dispositivo e resa visiva restano da verificare su Mac/iPhone.
+- `App/` contiene le viste SwiftUI, lo store e gli adattatori per i servizi Apple.
+- `Sources/FormaCore/` contiene i modelli, il catalogo e la logica testabile senza iOS.
+- `Widget/` contiene il target WidgetKit. L’estensione legge solo il riepilogo condiviso.
+- `Tests/` contiene i test del package e `UITests/` quelli eseguiti su simulatore.
 
-`IMPLEMENTATION_STATUS.md` distingue implementato, parziale e non implementato. In particolare: niente HealthKit, OCR, widget, notifiche, cloud, backend di ricerca, suggerimenti alimentari filtrati per allergie o libreria EFSA/LARN. L’API USDA live non serve per il catalogo incluso e non è integrata nell’app. Nessun pulsante promette questi servizi.
+Il progetto Xcode è versionato. Dopo aver aggiunto o spostato file dei target, esegui `python3 Scripts/generate_project.py` e includi il progetto rigenerato nello stesso commit. La CI verifica la riproducibilità, esegue i test del package e compila l’app per il simulatore.
 
 ## Test su Mac
 
@@ -64,11 +72,11 @@ python3 Scripts/check_live_api.py .live
 FORMA_LIVE_FIXTURES="$PWD/.live" swift test
 ```
 
-Senza `FORMA_LIVE_FIXTURES` i due test dei payload live risultano esplicitamente saltati. Gli altri test non dipendono dalla rete. È inclusa una configurazione GitHub Actions per build iOS e test, **non eseguita o pubblicata automaticamente**.
+Senza `FORMA_LIVE_FIXTURES` i due test dei payload live risultano esplicitamente saltati. Gli altri test non dipendono dalla rete. I risultati di ogni push sono disponibili nella scheda Actions del repository.
 
 ## Dati e privacy
 
-Il diario non viene inviato ad alcun server. Solo le ricerche testuali e i barcode richiesti vanno a Open Food Facts. Le immagini della fotocamera non vengono caricate. Il catalogo USDA è incluso nell’app; non vengono salvati segreti API. SwiftData usa uno store locale con CloudKit disattivato e cartella con protezione iOS.
+SwiftData è l’archivio locale. Quando abiliti la sincronizzazione, Forma invia il suo archivio al database CloudKit privato del tuo account Apple. Il riepilogo HealthKit viene letto in memoria. Vision elabora le etichette sul dispositivo. Al widget arrivano i totali giornalieri e i relativi obiettivi. Solo le richieste esplicite di ricerca e barcode vengono inviate a Open Food Facts.
 
 Le ricerche commerciali usano dati collaborativi che possono essere incompleti o errati. Verifica l’etichetta. I carboidrati USDA sono totali per differenza e includono le fibre, diversamente dalle etichette UE: Forma conserva la definizione della fonte e la indica nel dettaglio. **Il totale misto di carboidrati non è una normalizzazione perfetta tra convenzioni.** Le calorie dichiarate non vengono sostituite dal calcolo 4/4/9.
 

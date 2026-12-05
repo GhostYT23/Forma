@@ -1,4 +1,4 @@
-# Stato dell’implementazione — 14 novembre 2026
+# Stato dell’implementazione — 5 dicembre 2026
 
 **“Implementato” significa codice collegato alle funzioni dell’app. Non significa verificato su iPhone.** Build iOS e QA visiva sono pendenti, perché l’ambiente di consegna è Linux.
 
@@ -22,11 +22,12 @@
 | Corpo | Parziale | Peso e media mobile; no circonferenze, BF, foto private |
 | Analisi | Parziale | Calorie 7/30/90 giorni, nutrienti 1/7/14/30 giorni, peso, progressi esercizi. No intervallo arbitrario o report avanzati |
 | Persistenza | Implementata, integrazione iOS pendente | SwiftData transazionale per record; load intero in memoria da ottimizzare per grandi archivi |
-| Privacy/export | Implementato / verifica pubblicazione pendente | Locale, CloudKit off, export JSON, cancellazione; no import backup UI, no revisione legale/App Store |
-| HealthKit | Non implementato | Nessun permesso o sincronizzazione parziale nascosta |
-| Notifiche/widget/App Intents | Non implementato | Il timer riprende al ritorno; niente notifica di fine recupero |
-| OCR etichette | Non implementato | Inserimento manuale disponibile |
-| Backend indice / account / cloud | Non implementato | App autonoma con fonti locali e OFF |
+| Privacy/export | Implementato / verifica pubblicazione pendente | Archivio locale con sincronizzazione iCloud facoltativa, export JSON, cancellazione; no import backup UI, no revisione legale/App Store |
+| HealthKit | Implementato, prova su iPhone pendente | Lettura su richiesta di passi, energia attiva e peso del giorno |
+| Widget | Implementato, prova su dispositivo pendente | Riepilogo di energia e acqua con App Group |
+| Notifiche/App Intents | Non implementati | Il timer riprende al ritorno in app |
+| OCR etichette | Implementato, prova fotografica su iPhone pendente | Riconoscimento Vision con revisione prima del salvataggio |
+| Sincronizzazione | Implementata, prova multi-dispositivo pendente | Snapshot CloudKit privato, attivazione volontaria e scelta esplicita in caso di conflitto |
 | Accessibilità | Parziale | Componenti nativi, etichette, ViewThatFits, niente animazioni obbligatorie. VoiceOver/Dynamic Type/paesaggio da verificare su Apple |
 | Test | Eseguiti sul core | Report in Docs/VALIDATION.md. Test UI scritti ma non eseguiti |
 
@@ -41,4 +42,4 @@ I flussi 3–18 hanno implementazioni per i casi fondamentali indicati sopra; sc
 3. Provare scanner su iPhone, permessi negati, torcia, orientamenti e assenza di connessione.
 4. Verificare Dark/Light, testo accessibilità, tastiera decimale italiana, iPad e schermo piccolo.
 5. Profilare store e aggregazioni su 10.000+ voci; rendere puntuali le scritture prima di ampliare lo storico supportato.
-6. Integrare riferimenti autorevoli e preferenze/allergie prima di sviluppare suggerimenti; HealthKit come adapter separato con riconciliazione e test di duplicazione.
+6. Integrare riferimenti autorevoli e preferenze/allergie prima di sviluppare suggerimenti.

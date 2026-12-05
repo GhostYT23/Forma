@@ -24,6 +24,11 @@ struct GoalsView: View {
             .foregroundStyle(.secondary)
         }
       }
+      if onboarding {
+        Section {
+          NavigationLink("Recupera Forma da iCloud") { CloudSyncView() }
+        }
+      }
       if forDay == nil { Section("Profilo") { TextField("Nome (facoltativo)", text: $name) } }
       Section {
         field("Calorie", "kcal", $energy)
@@ -39,13 +44,10 @@ struct GoalsView: View {
           "I valori iniziali sono esempi modificabili, non una prescrizione personalizzata. Puoi configurarli ora o confermarli per iniziare."
         )
       }
-      if let p = NumericInput.parse(protein), let c = NumericInput.parse(carbs),
-        let f = NumericInput.parse(fat), let kcal = NumericInput.parse(energy),
-        abs(p * 4 + c * 4 + f * 9 - kcal) > 20
-      {
+      if let macroEnergy {
         Section {
           Text(
-            "Questi macro corrispondono a circa \(number(p*4+c*4+f*9,digits:0)) kcal con il calcolo 4/4/9. L’obiettivo calorico resta quello che scegli. Fibre e convenzioni delle fonti possono creare differenze."
+            "Questi macro corrispondono a circa \(number(macroEnergy, digits: 0)) kcal con il calcolo 4/4/9. L’obiettivo calorico resta quello che scegli. Fibre e convenzioni delle fonti possono creare differenze."
           ).font(.caption).foregroundStyle(.secondary)
         }
       }
@@ -64,6 +66,14 @@ struct GoalsView: View {
       water = String(g.water)
     }
   }
+  private var macroEnergy: Double? {
+    guard let protein = NumericInput.parse(protein), let carbs = NumericInput.parse(carbs),
+      let fat = NumericInput.parse(fat), let goal = NumericInput.parse(energy)
+    else { return nil }
+    let estimate = 4 * protein + 4 * carbs + 9 * fat
+    return abs(estimate - goal) > 20 ? estimate : nil
+  }
+
   func field(_ title: String, _ unit: String, _ value: Binding<String>) -> some View {
     HStack {
       Text(title)
@@ -126,6 +136,18 @@ struct SettingsView: View {
           Text("Scuro").tag("dark")
         }
       }
+      Section("Integrazioni") {
+        NavigationLink {
+          HealthView()
+        } label: {
+          Label("Salute", systemImage: "heart")
+        }
+        NavigationLink {
+          CloudSyncView()
+        } label: {
+          Label("Sincronizzazione iCloud", systemImage: "icloud")
+        }
+      }
       Section("Il tuo catalogo") {
         NavigationLink("Alimenti personali (\(store.state.customFoods.count))") {
           PersonalFoodsView()
@@ -142,12 +164,12 @@ struct SettingsView: View {
             export = true
           } catch { store.error = error.localizedDescription }
         }
-        Button("Cancella tutti i dati", role: .destructive) {
+        Button("Cancella i dati su questo dispositivo", role: .destructive) {
           deleteText = ""
           reset = true
         }
         Text(
-          "Nessun account, pubblicità o sincronizzazione cloud. Ricerche e barcode online vengono inviati a Open Food Facts; diario, peso e allenamenti restano locali. Il backup del dispositivo dipende dalle impostazioni iOS."
+          "Forma salva il diario sul dispositivo. Se attivi la sincronizzazione, una copia viene salvata nel tuo iCloud privato. Le ricerche online e i codici a barre richiesti vengono inviati a Open Food Facts."
         ).font(.caption).foregroundStyle(.secondary)
       }
       Section("Fonti") {
@@ -161,27 +183,23 @@ struct SettingsView: View {
           "USDA SR Legacy 2018. Molti nomi restano in inglese, con sinonimi italiani. I carboidrati USDA includono le fibre; quelli sulle etichette UE generalmente no. Le calorie dichiarate vengono conservate."
         ).font(.caption).foregroundStyle(.secondary)
       }
-      Section("Forma 0.1") {
-        Text(
-          "Versione iniziale per uso personale. HealthKit, OCR etichette, widget e sincronizzazione non sono ancora integrati."
-        ).font(.caption).foregroundStyle(.secondary)
-      }
     }.navigationTitle("Impostazioni")
       .fileExporter(
         isPresented: $export, document: document, contentType: .json,
         defaultFilename: "Forma-backup"
       ) { result in if case .failure(let e) = result { store.error = e.localizedDescription } }
-      .alert("Cancella tutti i dati", isPresented: $reset) {
+      .alert("Cancella i dati su questo dispositivo", isPresented: $reset) {
         TextField("Scrivi ELIMINA", text: $deleteText)
         Button("Annulla", role: .cancel) {}
         Button("Cancella", role: .destructive) {
           if deleteText == "ELIMINA" {
+            store.cloudSync.disable()
             Task { if await store.update({ $0 = AppState() }) { store.deleted = [] } }
           }
         }
       } message: {
         Text(
-          "Diario, ricette, peso e allenamenti saranno rimossi da questo dispositivo. Esporta prima una copia se vuoi conservarli."
+          "Diario, ricette, peso e allenamenti saranno rimossi da questo dispositivo. La sincronizzazione verrà disattivata su questo dispositivo. La copia eventualmente presente su iCloud sarà conservata."
         )
       }
   }

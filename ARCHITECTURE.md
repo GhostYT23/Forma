@@ -8,7 +8,7 @@
 - `App/Persistence.swift`: adapter SwiftData su `@ModelActor`, schema V1 e piano di migrazione. Singoli record per voci di diario, allenamenti, peso e cache; metadata per configurazione e collezioni piccole.
 - `App/*`: schermate SwiftUI e adattatori di fotocamera; componenti in `Design.swift`.
 - `Tests`: XCTest del dominio e networking con URLProtocol controllato; test di payload live opzionali.
-- `UITests`: tre smoke test per il simulatore, non eseguiti nell’ambiente Linux.
+- `UITests`: test di interfaccia per il simulatore iOS.
 
 ## Decisioni
 
@@ -47,6 +47,12 @@ La copertura è il numero di voci completamente note per nutriente diviso per le
 ### Allenamenti
 
 Ogni variazione confermata salva la sessione. Una serie aperta in modifica è una bozza fino a Salva. La scadenza del timer è un timestamp persistito; la UI ricalcola il residuo al ritorno. Niente avvisi sonori o notifiche in background in questa versione. Volume: carico esterno positivo × ripetizioni, solo serie completate non warm-up; assistenza e corpo libero non diventano falsi carichi totali. Epley solo tra 1 e 10 reps, esplicitamente stimato.
+
+### Integrazioni Apple
+
+HealthKit espone alla schermata Salute soltanto letture transitorie. L’OCR usa Vision per riconoscere testo, poi passa i valori proposti all’editor dell’alimento. I test del package coprono il parser senza fotocamera. Il widget legge un riepilogo giornaliero condiviso nell’App Group. Il processo dell’estensione non apre lo store SwiftData.
+
+CloudKit usa il database privato e un asset per l’archivio. L’app conserva lo stato dell’ultimo scambio per distinguere una modifica locale da una remota. Lo scambio dipende dall’attivazione volontaria e dalle credenziali iCloud del dispositivo. In caso di modifiche concorrenti l’utente sceglie quale copia mantenere.
 
 ## Rischi residui
 

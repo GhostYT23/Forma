@@ -25,7 +25,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Forma usa la fotocamera per leggere il codice a barre dei prodotti alimentari. Le immagini non vengono inviate al server.</string>
+	<string>Forma usa la fotocamera per leggere i codici a barre e riconoscere le etichette nutrizionali sul dispositivo.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Forma legge passi, energia attiva e peso per mostrarti il riepilogo di oggi sul dispositivo.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
