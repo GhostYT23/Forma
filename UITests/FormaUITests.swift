@@ -17,11 +17,37 @@ final class FormaUITests: XCTestCase {
   }
   func onboard() {
     let begin = app.buttons["Inizia con Forma"]
-    XCTAssertTrue(begin.waitForExistence(timeout: 20))
+    XCTAssertTrue(app.navigationBars["Benvenuto"].waitForExistence(timeout: 20))
     for _ in 0..<8 where !begin.isHittable { app.swipeUp() }
+    XCTAssertTrue(begin.isHittable)
     begin.tap()
     XCTAssertTrue(app.tabBars.buttons["Diario"].waitForExistence(timeout: 10))
   }
+  func testOptionalIntegrationsOpenWithoutRequestingPermissions() {
+    launch()
+    onboard()
+    app.buttons["Impostazioni"].tap()
+    let health = app.buttons["Salute"]
+    for _ in 0..<4 where !health.isHittable { app.swipeUp() }
+    health.tap()
+    XCTAssertTrue(app.navigationBars["Salute"].waitForExistence(timeout: 5))
+    app.navigationBars.buttons.firstMatch.tap()
+
+    let cloud = app.buttons["Sincronizzazione iCloud"]
+    for _ in 0..<4 where !cloud.isHittable { app.swipeUp() }
+    cloud.tap()
+    let toggle = app.switches["Sincronizza con iCloud"]
+    XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+    XCTAssertEqual(toggle.value as? String, "0")
+
+    app.tabBars.buttons["Aggiungi"].tap()
+    app.buttons["Alimento personale / Quick Add"].tap()
+    app.buttons["Leggi etichetta nutrizionale"].tap()
+    XCTAssertTrue(app.navigationBars["Leggi etichetta"].waitForExistence(timeout: 5))
+    app.buttons["Chiudi"].tap()
+    XCTAssertTrue(app.textFields["Nome alimento"].exists)
+  }
+
   func testChickenDiaryAndRelaunchPersistence() {
     launch()
     onboard()

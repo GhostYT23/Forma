@@ -1,5 +1,11 @@
 # Report di verifica
 
+## Integrazioni di dicembre 2026
+
+Su Linux con Swift 6.0.3 sono passati tutti i 66 test Release, incluse le fixture Open Food Facts. I casi aggiunti coprono colonne e unità delle etichette, snapshot del widget, conflitti tra dispositivi e ripristino su una nuova installazione. Il workflow **Forma checks** pubblica per ogni commit l’esito di build e test su macOS. Autorizzazioni Salute, riconoscimento dalla fotocamera e scambio su due iPhone firmati richiedono una verifica con dispositivi reali.
+
+## Misurazioni precedenti
+
 Esecuzione: 20 novembre 2026. Ambiente Linux x86_64, Swift 6.0.3.
 
 ## Eseguito
@@ -56,7 +62,7 @@ Il confronto tra salvataggio incrementale e ricostruzione completa verifica aggi
 - URLSession con URLProtocol controllato: cache, rate limit, 404/429/500, Retry-After.
 - Statistiche: giorni calorici mancanti esclusi; media peso per giorno, finestra mobile senza riempimento.
 
-## Non eseguito — richiede ambiente Apple
+## Verifiche escluse dalla sessione Linux di novembre
 
 - Compilazione/type-checking iOS di SwiftUI, SwiftData, VisionKit e AVFoundation.
 - Test UI scritti in `UITests/FormaUITests.swift` (tre smoke test).

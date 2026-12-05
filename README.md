@@ -50,6 +50,8 @@ Forma è un’app SwiftUI per iOS 18 e versioni successive. Tiene il diario, gli
 
 Il progetto Xcode è versionato. Dopo aver aggiunto o spostato file dei target, esegui `python3 Scripts/generate_project.py` e includi il progetto rigenerato nello stesso commit. La CI verifica la riproducibilità, esegue i test del package e compila l’app per il simulatore.
 
+Per i dettagli tecnici consulta [architettura](Docs/ARCHITECTURE.md), [fonti dati](Docs/DATA_SOURCES.md), [stato delle funzionalità](Docs/IMPLEMENTATION_STATUS.md) e [verifiche](Docs/VALIDATION.md).
+
 ## Test su Mac
 
 ```sh

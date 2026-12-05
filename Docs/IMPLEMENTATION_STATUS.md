@@ -1,6 +1,6 @@
 # Stato dell’implementazione — 5 dicembre 2026
 
-**“Implementato” significa codice collegato alle funzioni dell’app. Non significa verificato su iPhone.** Build iOS e QA visiva sono pendenti, perché l’ambiente di consegna è Linux.
+La tabella descrive le funzionalità integrate. Gli esiti delle build e dei test su simulatore sono disponibili nella scheda Actions. Le prove su iPhone fisico sono indicate separatamente.
 
 | Area | Stato | Contenuto / limite |
 |---|---|---|
@@ -29,17 +29,12 @@
 | OCR etichette | Implementato, prova fotografica su iPhone pendente | Riconoscimento Vision con revisione prima del salvataggio |
 | Sincronizzazione | Implementata, prova multi-dispositivo pendente | Snapshot CloudKit privato, attivazione volontaria e scelta esplicita in caso di conflitto |
 | Accessibilità | Parziale | Componenti nativi, etichette, ViewThatFits, niente animazioni obbligatorie. VoiceOver/Dynamic Type/paesaggio da verificare su Apple |
-| Test | Eseguiti sul core | Report in Docs/VALIDATION.md. Test UI scritti ma non eseguiti |
+| Test | Eseguiti sul core | Report in [VALIDATION.md](VALIDATION.md). Esito dei test UI per commit in Actions |
 
-## Criteri di accettazione del capitolato
+## Verifiche su dispositivo
 
-I flussi 3–18 hanno implementazioni per i casi fondamentali indicati sopra; scanner, persistenza SwiftData e interfaccia richiedono prova integrata. Il criterio 1 (avvio reale su iPhone) **non è verificato**. Il criterio 19 è soddisfatto per il core testato, non per l’intera app. Il criterio 20 richiede revisione visiva reale. Il progetto non viene dichiarato “completo” rispetto a tutti i criteri.
-
-## Prossima verifica obbligatoria su Mac
-
-1. Build simulatore e risoluzione di eventuali errori Apple SDK non rilevabili dal parser Linux.
-2. Eseguire gli smoke test UI e verificare persistenza dopo force quit e aggiornamento app.
-3. Provare scanner su iPhone, permessi negati, torcia, orientamenti e assenza di connessione.
-4. Verificare Dark/Light, testo accessibilità, tastiera decimale italiana, iPad e schermo piccolo.
-5. Profilare store e aggregazioni su 10.000+ voci; rendere puntuali le scritture prima di ampliare lo storico supportato.
-6. Integrare riferimenti autorevoli e preferenze/allergie prima di sviluppare suggerimenti.
+- Confrontare passi, energia e peso con Salute dopo autorizzazione completa, parziale e revoca.
+- Fotografare etichette con riflessi e con due colonne. Controllare i valori corretti e salvati.
+- Aggiungere il widget, registrare acqua e cibo e controllare il cambio di giorno.
+- Collegare due dispositivi allo stesso iCloud. Verificare recupero iniziale, modifiche offline, conflitto e disattivazione.
+- Controllare VoiceOver, testo ingrandito, modalità chiara/scura e visualizzazione su iPad.

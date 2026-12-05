@@ -22,9 +22,6 @@ import SwiftUI
   var day: LocalDay { LocalDay(date) }
   var goals: Goals { state.goals(on: day) }
   func refreshWidget() {
-    #if DEBUG
-      if ProcessInfo.processInfo.arguments.contains("--uitesting") { return }
-    #endif
     WidgetSnapshotPublisher.publish(state)
   }
 
