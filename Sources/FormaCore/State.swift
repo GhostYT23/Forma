@@ -107,6 +107,27 @@ public enum NumericInput {
   }
 }
 public enum Barcode {
+  /// An eight-digit UPC-E symbol is distinct from an eight-digit EAN. Expand only
+  /// when the scanner reports UPC-E, then validate the resulting UPC-A check digit.
+  public static func expandedUPCE(_ payload: String) throws -> String {
+    let digits = Array(payload)
+    guard digits.count == 8, payload.utf8.allSatisfy({ (48...57).contains($0) }),
+      digits[0] == "0" || digits[0] == "1"
+    else { throw FormaError.invalid("Codice UPC-E non valido.") }
+    let body: String
+    switch digits[6] {
+    case "0", "1", "2":
+      body = String(digits[0...2]) + String(digits[6]) + "0000" + String(digits[3...5])
+    case "3":
+      body = String(digits[0...3]) + "00000" + String(digits[4...5])
+    case "4":
+      body = String(digits[0...4]) + "00000" + String(digits[5])
+    default:
+      body = String(digits[0...5]) + "0000" + String(digits[6])
+    }
+    return try canonical(body + String(digits[7]))
+  }
+
   public static func canonical(_ input: String) throws -> String {
     let s = input.trimmingCharacters(in: .whitespacesAndNewlines)
     guard [8, 12, 13].contains(s.count), s.utf8.allSatisfy({ (48...57).contains($0) }) else {

@@ -14,6 +14,7 @@ struct FoodSearchView: View {
   @State private var remote: [Food] = []
   @State private var loading = false
   @State private var message: String?
+  @State private var missingCode: String?
   @State private var barcodeMessage: String?
   @State private var lookupActive = false
   @State private var localPending = true
@@ -32,23 +33,25 @@ struct FoodSearchView: View {
         Picker("Mostra", selection: $filter) {
           ForEach(["Tutti", "Recenti", "Preferiti", "Ricette"], id: \.self) { Text($0) }
         }.pickerStyle(.segmented)
+        Button {
+          scanner = true
+        } label: {
+          Label("Scansiona un prodotto confezionato", systemImage: "barcode.viewfinder")
+        }.disabled(lookupActive)
         HStack {
           TextField("Codice a barre", text: $barcode).keyboardType(.numberPad)
             .accessibilityIdentifier("barcode-input")
           Button("Cerca codice") { lookup(barcode) }.buttonStyle(.borderless).disabled(
             barcode.isEmpty || lookupActive)
-          Button {
-            scanner = true
-          } label: {
-            Image(systemName: "barcode.viewfinder").font(.title2)
-          }.buttonStyle(.borderless).accessibilityLabel("Scansiona codice a barre")
         }
-        if lookupActive { ProgressView("Ricerca del barcode…") }
+        if lookupActive { ProgressView("Ricerca del prodotto…") }
         if let barcodeMessage { Text(barcodeMessage).font(.footnote).foregroundStyle(.secondary) }
-        NavigationLink {
-          CustomFoodView(barcode: barcode)
-        } label: {
-          Label("Crea alimento personale", systemImage: "plus")
+        if let missingCode, barcode == missingCode {
+          NavigationLink {
+            CustomFoodView(barcode: missingCode)
+          } label: {
+            Label("Crea questo prodotto", systemImage: "plus")
+          }
         }
       }
 
@@ -87,6 +90,13 @@ struct FoodSearchView: View {
         }
         ForEach(local) { food in foodRow(food) }
       }
+      if barcode.isEmpty {
+        NavigationLink {
+          CustomFoodView()
+        } label: {
+          Label("Crea alimento personale", systemImage: "plus")
+        }
+      }
     }.navigationTitle(onPick == nil ? "Aggiungi alimento" : "Scegli ingrediente")
       .navigationBarTitleDisplayMode(.inline)
       .searchable(
@@ -111,7 +121,11 @@ struct FoodSearchView: View {
           scanner = true
         }
       }
-      .onDisappear { remoteTask?.cancel() }
+      .onDisappear {
+        remoteTask?.cancel()
+        lookupActive = false
+        loading = false
+      }
       .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Chiudi") { dismiss() } } }
       .sheet(item: $selected) { food in
         NavigationStack {
@@ -175,6 +189,7 @@ struct FoodSearchView: View {
       morePages = true
     }
     lastQuery = text
+    lookupActive = false
     loading = true
     message = nil
     let requestedPage = page
@@ -198,6 +213,7 @@ struct FoodSearchView: View {
   }
   func lookup(_ code: String) {
     remoteTask?.cancel()
+    missingCode = nil
     lookupActive = true
     loading = false
     barcodeMessage = nil
@@ -206,6 +222,11 @@ struct FoodSearchView: View {
         let food = try await store.lookup(code)
         try Task.checkCancellation()
         selected = food
+      } catch FormaError.notFound {
+        if !Task.isCancelled {
+          missingCode = code
+          barcodeMessage = "Codice assente dal catalogo italiano e da Open Food Facts."
+        }
       } catch { if !Task.isCancelled { barcodeMessage = error.localizedDescription } }
       if !Task.isCancelled { lookupActive = false }
     }

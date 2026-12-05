@@ -1,4 +1,5 @@
 import AVFoundation
+import FormaCore
 import SwiftUI
 import UIKit
 import Vision
@@ -31,7 +32,7 @@ struct ScannerView: View {
             ).padding(.horizontal, 35).accessibilityHidden(true)
             Spacer()
             Text(
-              "La fotocamera resta sul dispositivo. Solo il codice viene inviato a Open Food Facts."
+              "Forma cerca il prodotto sul dispositivo. Quando serve la ricerca online, invia a Open Food Facts soltanto il codice."
             ).font(.caption).multilineTextAlignment(.center).padding().background(
               .ultraThinMaterial
             ).padding(.bottom, 30)
@@ -94,7 +95,7 @@ struct VisionScanner: UIViewControllerRepresentable {
   func makeCoordinator() -> Coordinator { Coordinator(onCode: onCode) }
   func makeUIViewController(context: Context) -> DataScannerViewController {
     let controller = DataScannerViewController(
-      recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8])], qualityLevel: .balanced,
+      recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce])], qualityLevel: .balanced,
       recognizesMultipleItems: false, isHighFrameRateTrackingEnabled: false,
       isPinchToZoomEnabled: true, isGuidanceEnabled: true, isHighlightingEnabled: true)
     controller.delegate = context.coordinator
@@ -117,7 +118,9 @@ struct VisionScanner: UIViewControllerRepresentable {
     ) {
       guard !finished else { return }
       for case .barcode(let barcode) in addedItems {
-        if let code = barcode.payloadStringValue {
+        if let payload = barcode.payloadStringValue,
+          let code = try? (barcode.observation.symbology == .upce
+            ? Barcode.expandedUPCE(payload) : Barcode.canonical(payload)) {
           finished = true
           scanner.stopScanning()
           UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -184,8 +187,8 @@ private final class CameraCapture: NSObject, AVCaptureMetadataOutputObjectsDeleg
         session.addInput(input)
         session.addOutput(output)
         output.setMetadataObjectsDelegate(self, queue: .main)
-        output.metadataObjectTypes = [AVMetadataObject.ObjectType.ean13, .ean8]
-          .filter { output.availableMetadataObjectTypes.contains($0) }
+        let retailTypes: [AVMetadataObject.ObjectType] = [.ean13, .ean8, .upce]
+        output.metadataObjectTypes = retailTypes.filter(output.availableMetadataObjectTypes.contains)
         session.commitConfiguration()
         session.startRunning()
       } catch {
@@ -204,7 +207,10 @@ private final class CameraCapture: NSObject, AVCaptureMetadataOutputObjectsDeleg
     _ output: AVCaptureMetadataOutput,
     didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection
   ) {
-    guard let code = (objects.first as? AVMetadataMachineReadableCodeObject)?.stringValue else {
+    guard let symbol = objects.first as? AVMetadataMachineReadableCodeObject,
+      let payload = symbol.stringValue,
+      let code = try? (symbol.type == .upce ? Barcode.expandedUPCE(payload) : Barcode.canonical(payload))
+    else {
       return
     }
     lock.lock()

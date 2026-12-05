@@ -13,7 +13,7 @@ public actor OpenFoodFacts: FoodProvider {
   private var productCache: [String: (Date, Food)] = [:]
   private let agent: String
   public init(
-    session: URLSession = .shared, userAgent: String = "Forma/0.1 (personal iOS nutrition diary)"
+    session: URLSession = .shared, userAgent: String = "Forma/0.1 (https://github.com/GhostYT23/Forma)"
   ) {
     self.session = session
     self.agent = userAgent
@@ -46,8 +46,12 @@ public actor OpenFoodFacts: FoodProvider {
     let code = try Barcode.canonical(barcode)
     if let (date, food) = productCache[code], Date().timeIntervalSince(date) < 3600 { return food }
     try throttle(search: false)
-    let food = try OFFParser.product(
-      await request(URL(string: "https://world.openfoodfacts.org/api/v3/product/\(code).json")!))
+    var url = URLComponents(string: "https://world.openfoodfacts.org/api/v3/product/\(code).json")!
+    url.queryItems = [URLQueryItem(
+      name: "fields",
+      value: "code,product_name_it,product_name,generic_name,brands,nutriments,nutrition_data_per,allergens"
+    )]
+    let food = try OFFParser.product(await request(url.url!))
     Self.trim(&productCache, capacity: 96)
     productCache[code] = (Date(), food)
     return food
@@ -130,11 +134,12 @@ public enum OFFParser {
     for product in products { if let food = try? parse(product) { result[food.id] = food } }
     return result.values.sorted { $0.name < $1.name }
   }
-  private static func parse(_ p: [String: Any]) throws -> Food {
+  static func parse(_ p: [String: Any]) throws -> Food {
     let code = (p["code"] as? String) ?? (p["_id"] as? String) ?? ""
     let name =
       (p["product_name_it"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-      ?? (p["product_name"] as? String) ?? ""
+      ?? (p["product_name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+      ?? (p["generic_name"] as? String) ?? ""
     guard !code.isEmpty, !name.isEmpty else {
       throw FormaError.invalid("Prodotto senza nome o identificativo.")
     }

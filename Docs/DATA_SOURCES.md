@@ -29,7 +29,17 @@ La trasformazione seleziona ID nutrienti e verifica le unità. Non riempie campi
 - Termini: https://world.openfoodfacts.org/terms-of-use
 - Licenze: https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/
 
-Database ODbL; contenuti individuali DbCL. Immagini con licenza distinta CC BY-SA: questa versione non scarica né redistribuisce immagini dei prodotti. Il pacchetto distribuito non include dati OFF reali; i payload sintetici nei test sono dichiarati fixture. I test live scaricano risposte in una directory temporanea esclusa dall’archivio.
+Il catalogo commerciale offline è un database derivato da © Open Food Facts e dai suoi contributori. Le tabelle `Sources/FormaCore/Resources/off-it-*.tsv` sono distribuite secondo [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), i singoli contenuti secondo [Database Contents License 1.0](https://opendatacommons.org/licenses/dbcl/1-0/). Le immagini dei prodotti non sono incluse.
+
+L’[export mondiale Open Food Facts](https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz) del 5 dicembre 2026 (SHA-256 `291e12a8fd5b40eb6ddb6b417bed7b542ed241a263b58077ae0d074d7cf7b663`) ha fornito **330.709 codici distinti** con nome e cifra di controllo valida. Il filtro include i prodotti contrassegnati come venduti in Italia e gli EAN-13 con prefisso GS1 da 800 a 839. Il prefisso identifica l’organizzazione che ha assegnato il codice. La selezione non misura la quota degli articoli effettivamente sugli scaffali.
+
+Per rigenerare il catalogo dalla radice della repo:
+
+```sh
+python3 Scripts/import_commercial.py /percorso/en.openfoodfacts.org.products.csv.gz
+```
+
+La ricerca per codice consulta prima gli alimenti personali e la cache, poi il catalogo commerciale. Per i codici assenti o privi di valori nutrizionali prova l’API mondiale. Le ricerche online per nome mantengono il filtro Italia. I valori mancanti restano sconosciuti.
 
 Lookup prodotto `/api/v3/product/{barcode}.json`; ricerca testuale `/cgi/search.pl` con filtro paese Italia. La documentazione distingue full-text legacy dalla ricerca strutturata v2: non si usa erroneamente `search_terms` come full-text v2.
 

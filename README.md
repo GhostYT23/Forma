@@ -25,7 +25,7 @@ Forma è un’app SwiftUI per iOS 18 e versioni successive. Tiene il diario, gli
 - Inserisci **180 g**: il valore energetico del record incluso diventa **216 kcal**; le proteine diventano **40,5 g**.
 - Aggiungi al pasto. Apri Oggi, poi chiudi e riapri l’app per controllare la persistenza sul tuo dispositivo.
 - Da **Diario → … → Gestisci pasti** crea uno spuntino.
-- Per un prodotto confezionato usa il pulsante barcode oppure **Cerca prodotti confezionati online**. Verifica sull’etichetta i valori e la base per 100 g/100 ml prima di confermare.
+- Per un prodotto confezionato apri **Aggiungi → Scansiona un barcode** oppure **Registra un alimento → Scansiona un prodotto confezionato**. Forma riconosce 330.709 codici dal catalogo commerciale incluso e cerca gli altri nel database mondiale Open Food Facts. Verifica sull’etichetta i valori e la base per 100 g/100 ml prima di confermare.
 
 ## Funzioni implementate
 

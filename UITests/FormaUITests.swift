@@ -129,6 +129,21 @@ final class FormaUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Nessun dato"].exists)
   }
 
+  func testCommercialBarcodeOpensAnExistingProduct() {
+    launch()
+    onboard()
+    app.tabBars.buttons["Aggiungi"].tap()
+    app.buttons["Cerca un alimento"].tap()
+    let code = app.textFields["barcode-input"]
+    XCTAssertTrue(code.waitForExistence(timeout: 5))
+    code.tap()
+    code.typeText("8000500310427")
+    app.buttons["Cerca codice"].tap()
+    XCTAssertTrue(app.navigationBars["Dettaglio alimento"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["Nutella B-ready"].exists)
+    XCTAssertTrue(app.buttons["Aggiungi al pasto"].exists)
+  }
+
   func testUnknownBarcodeDoesNotCrash() {
     launch()
     onboard()

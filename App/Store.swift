@@ -159,6 +159,14 @@ import SwiftUI
     }) {
       return f
     }
-    return try await provider.product(barcode: canonical)
+    let bundled = try await catalog.commercialProduct(barcode: canonical)
+    if let bundled, !bundled.nutrients.values.isEmpty { return bundled }
+    do {
+      return try await provider.product(barcode: canonical)
+    } catch {
+      try Task.checkCancellation()
+      if let bundled { return bundled }
+      throw error
+    }
   }
 }
