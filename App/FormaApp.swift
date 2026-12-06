@@ -37,6 +37,7 @@ struct RootView: View {
         MainTabs()
       }
     }.task { await store.start() }.tint(.green)
+#if !FORMA_PERSONALE
       .onChange(of: scenePhase) { _, phase in
         if phase == .active, store.ready {
           store.refreshWidget()
@@ -46,6 +47,7 @@ struct RootView: View {
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
         if store.ready { store.refreshWidget() }
       }
+#endif
       .disabled(store.saving)
       .overlay(alignment: .top) {
         if store.saving {

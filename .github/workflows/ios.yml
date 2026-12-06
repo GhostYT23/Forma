@@ -28,6 +28,11 @@ jobs:
           diff -ru "$RUNNER_TEMP/expected.xcodeproj" Forma.xcodeproj
       - name: Test FormaCore
         run: swift test -c release
+      - name: Build Personal Team app for iPhone
+        run: |
+          xcodebuild -project Forma.xcodeproj -scheme FormaPersonale -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/personal" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/personal/Build/Products/Debug-iphoneos/FormaPersonale.app"
+          test -d "$app" && test ! -d "$app/PlugIns"
       - name: Pick an available iPhone
         run: |
           python3 - <<'PY'

@@ -2,6 +2,10 @@
 
 Forma è un’app SwiftUI per iOS 18 e versioni successive. Tiene il diario, gli allenamenti e gli obiettivi in SwiftData sul dispositivo. La sincronizzazione tra dispositivi è facoltativa.
 
+## Installazione con Personal Team
+
+Apri `Forma.xcodeproj`, scegli lo schema **FormaPersonale** e il tuo iPhone. Nel target **FormaPersonale → Signing & Capabilities** seleziona il tuo Personal Team con la firma automatica, poi premi **⌘R**. Questo schema include diario, allenamenti, barcode e OCR. Salute, widget e sincronizzazione iCloud sono disponibili nello schema completo **Forma**, con un profilo abilitato. Entrambi usano il bundle identifier `it.giacomo.Forma` per aggiornare la stessa installazione con lo stesso team.
+
 ## Avvio in Xcode
 
 1. Clona la repo e apri `Forma.xcodeproj` con Xcode 16 o successivo. Lo schema **Forma** compila l’app, il package locale FormaCore e l’estensione widget.

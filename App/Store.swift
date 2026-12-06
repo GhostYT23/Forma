@@ -15,16 +15,20 @@ import SwiftUI
   var catalogCount = 0
   var date = Date()
   var deleted: [DiaryEntry] = []
+#if !FORMA_PERSONALE
   let cloudSync = CloudSync()
+#endif
   let catalog = Catalog()
   let provider = OpenFoodFacts()
   private var repository: (any StateRepository)?
   var day: LocalDay { LocalDay(date) }
   var goals: Goals { state.goals(on: day) }
+#if !FORMA_PERSONALE
   func refreshWidget() {
     WidgetSnapshotPublisher.publish(state)
   }
 
+#endif
   func start() async {
     guard !ready && !starting else { return }
     starting = true
@@ -63,8 +67,10 @@ import SwiftUI
       repository = repo
       catalogCount = await catalog.count
       ready = true
+#if !FORMA_PERSONALE
       refreshWidget()
       cloudSync.request(self)
+#endif
     } catch { startupError = error.localizedDescription }
   }
   @discardableResult func update(_ change: (inout AppState) throws -> Void) async -> Bool {
@@ -85,8 +91,10 @@ import SwiftUI
       state = copy
       cachedExtras = nil
       revision &+= 1
+#if !FORMA_PERSONALE
       refreshWidget()
       cloudSync.request(self)
+#endif
       return true
     } catch {
       self.error = error.localizedDescription

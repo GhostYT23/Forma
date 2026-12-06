@@ -266,9 +266,16 @@
 			"path" = "FormaUITests.xctest";
 			"sourceTree" = "BUILT_PRODUCTS_DIR";
 		};
+		"4B7F3BA300193AA94C69C1C4" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.application";
+			"includeInIndex" = 0;
+			"path" = "FormaPersonale.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
 		"FE0A091FDBFB3E9C31B7A1BD" = {
 			"isa" = "PBXGroup";
-			"children" = ("8BCD5BC4CDFDF0918087C782", "F231F6FE549E641636571AA6", "F219C0274590DA45E4BEF1EA");
+			"children" = ("8BCD5BC4CDFDF0918087C782", "4B7F3BA300193AA94C69C1C4", "F231F6FE549E641636571AA6", "F219C0274590DA45E4BEF1EA");
 			"sourceTree" = "<group>";
 			"name" = "Products";
 		};
@@ -374,6 +381,169 @@
 				"ATTRIBUTES" = ("RemoveHeadersOnCopy");
 			};
 		};
+		"AA28B79CD233D2AB0D0C0598" = {
+			"isa" = "XCSwiftPackageProductDependency";
+			"package" = "939BB46A04C3640C8C427E92";
+			"productName" = "FormaCore";
+		};
+		"9A79A0F1D5B6ECA55E171C1F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "D4955FB25ABED7E8755880AB";
+		};
+		"2F0B5EE71B8D8C61EA65F9A9" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "4D3EB02147C483B633B56770";
+		};
+		"94691CF5D368EF033CC87374" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "D19555BBAB6E1B2AA0B80BB3";
+		};
+		"C57F9FE81BB86532ACB67B40" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "847FC6ACE7E81C3FAB00CB4A";
+		};
+		"70BEDCEA8650B9E1851FE2A5" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "C9DCCC02709C3CF2E6656D8F";
+		};
+		"0CD6FC47A3F57860D963F2BA" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "3395174DB3F93E0C46F8A57A";
+		};
+		"1328BD34E4B3009D6463E7C9" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "069610985771F450724AC9F2";
+		};
+		"332030D46C1DF2C5B2A6FE53" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "947C0764C2BF94836A02CC63";
+		};
+		"699F42DCAD02D266C746A588" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "733E9A2F9BF297C4096B89DE";
+		};
+		"EABA66DE758B4C3656434BC7" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "4DA750E2A60D100F13018000";
+		};
+		"E52F92E87106EF2C4589ED7A" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "E6970CADBD3CBFEAF38D3F54";
+		};
+		"68359304715E110410268F92" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "F9E18B1688E69C53590B2F42";
+		};
+		"E30356D0A94482FA80910A27" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "EB11F39B48389C20506133FF";
+		};
+		"18C0591ACB9CD5D6DB8ED1D7" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "C74AFF5A210F67980C0F7807";
+		};
+		"9A8E9871AF4DBBC8AA5B7910" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "D4A61CC0D3B58F316CF9D686";
+		};
+		"736EFB035C772E652DF63A12" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = ("9A79A0F1D5B6ECA55E171C1F", "2F0B5EE71B8D8C61EA65F9A9", "94691CF5D368EF033CC87374", "C57F9FE81BB86532ACB67B40", "70BEDCEA8650B9E1851FE2A5", "0CD6FC47A3F57860D963F2BA", "1328BD34E4B3009D6463E7C9", "332030D46C1DF2C5B2A6FE53", "699F42DCAD02D266C746A588", "EABA66DE758B4C3656434BC7", "E52F92E87106EF2C4589ED7A", "68359304715E110410268F92", "E30356D0A94482FA80910A27", "18C0591ACB9CD5D6DB8ED1D7", "9A8E9871AF4DBBC8AA5B7910");
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"BF54CD527DCEA6BDE1623800" = {
+			"isa" = "PBXBuildFile";
+			"productRef" = "AA28B79CD233D2AB0D0C0598";
+		};
+		"5BA2CF614BD2A43133E4D6DA" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = ("BF54CD527DCEA6BDE1623800");
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"B61393A2ADD4A95E801A303F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "E0C46FC9C6960273B8657C66";
+		};
+		"1E50DDB50AFF5F3C5F618CB6" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "CFE0EB6E4BB63A7D0998194B";
+		};
+		"2A388A4F30978388F8BFAF00" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = ("B61393A2ADD4A95E801A303F", "1E50DDB50AFF5F3C5F618CB6");
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"46EB7A813DBFFF8036147A0D" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"TARGETED_DEVICE_FAMILY" = "1,2";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"MARKETING_VERSION" = "0.1.0";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"SUPPORTS_MACCATALYST" = "NO";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma";
+				"INFOPLIST_FILE" = "App/Info.plist";
+				"GENERATE_INFOPLIST_FILE" = "NO";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks");
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "FORMA_PERSONALE DEBUG";
+				"PRODUCT_MODULE_NAME" = "Forma";
+				"EXCLUDED_SOURCE_FILE_NAMES" = "CloudSync.swift Health.swift WidgetSnapshotPublisher.swift";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"ONLY_ACTIVE_ARCH" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"2D4FF8270105E38BF067F099" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"TARGETED_DEVICE_FAMILY" = "1,2";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"MARKETING_VERSION" = "0.1.0";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"SUPPORTS_MACCATALYST" = "NO";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma";
+				"INFOPLIST_FILE" = "App/Info.plist";
+				"GENERATE_INFOPLIST_FILE" = "NO";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks");
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "FORMA_PERSONALE";
+				"PRODUCT_MODULE_NAME" = "Forma";
+				"EXCLUDED_SOURCE_FILE_NAMES" = "CloudSync.swift Health.swift WidgetSnapshotPublisher.swift";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+			"name" = "Release";
+		};
+		"F71F4C063AE7B2DD0BEBC720" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = ("46EB7A813DBFFF8036147A0D", "2D4FF8270105E38BF067F099");
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Release";
+		};
+		"DB69DB5FB56CC44B69CD5109" = {
+			"isa" = "PBXNativeTarget";
+			"buildConfigurationList" = "F71F4C063AE7B2DD0BEBC720";
+			"buildPhases" = ("736EFB035C772E652DF63A12", "5BA2CF614BD2A43133E4D6DA", "2A388A4F30978388F8BFAF00");
+			"buildRules" = ();
+			"dependencies" = ();
+			"name" = "FormaPersonale";
+			"packageProductDependencies" = ("AA28B79CD233D2AB0D0C0598");
+			"productName" = "FormaPersonale";
+			"productReference" = "4B7F3BA300193AA94C69C1C4";
+			"productType" = "com.apple.product-type.application";
+		};
 		"971ED9D05B25DB6C4D7680D4" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = 2147483647;
@@ -434,10 +604,10 @@
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma";
 				"INFOPLIST_FILE" = "App/Info.plist";
 				"GENERATE_INFOPLIST_FILE" = "NO";
-				"CODE_SIGN_ENTITLEMENTS" = "App/Forma.entitlements";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
 				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks");
+				"CODE_SIGN_ENTITLEMENTS" = "App/Forma.entitlements";
 				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 				"DEBUG_INFORMATION_FORMAT" = "dwarf";
 				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
@@ -459,10 +629,10 @@
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma";
 				"INFOPLIST_FILE" = "App/Info.plist";
 				"GENERATE_INFOPLIST_FILE" = "NO";
-				"CODE_SIGN_ENTITLEMENTS" = "App/Forma.entitlements";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
 				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks");
+				"CODE_SIGN_ENTITLEMENTS" = "App/Forma.entitlements";
 				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
 				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
 			};
@@ -619,6 +789,9 @@
 					"7D1043473D55BFA90E8530D3" = {
 						"CreatedOnToolsVersion" = "16.0";
 					};
+					"DB69DB5FB56CC44B69CD5109" = {
+						"CreatedOnToolsVersion" = "16.0";
+					};
 					"FF700E0204CA58FE8CBBF19A" = {
 						"CreatedOnToolsVersion" = "16.0";
 					};
@@ -638,7 +811,7 @@
 			"projectDirPath" = "";
 			"projectRoot" = "";
 			"packageReferences" = ("939BB46A04C3640C8C427E92");
-			"targets" = ("7D1043473D55BFA90E8530D3", "FF700E0204CA58FE8CBBF19A", "A94A8FE5CCB19BA61C4C0873");
+			"targets" = ("7D1043473D55BFA90E8530D3", "DB69DB5FB56CC44B69CD5109", "FF700E0204CA58FE8CBBF19A", "A94A8FE5CCB19BA61C4C0873");
 		};
 	};
 	"rootObject" = "98F54143AB4E86B28C3AFEE0";

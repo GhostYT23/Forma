@@ -60,7 +60,7 @@ def configs(prefix, base):
         settings["SWIFT_OPTIMIZATION_LEVEL"] = "-Onone" if debug else "-O"
         settings["DEBUG_INFORMATION_FORMAT"] = "dwarf" if debug else "dwarf-with-dsym"
         if debug:
-            settings.update(SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG", ENABLE_TESTABILITY="YES",
+            settings.update(SWIFT_ACTIVE_COMPILATION_CONDITIONS=(settings.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "") + " DEBUG").strip(), ENABLE_TESTABILITY="YES",
                             ONLY_ACTIVE_ARCH="YES")
         refs.append(obj(prefix + mode, "XCBuildConfiguration", buildSettings=settings, name=mode))
     return obj(prefix + "List", "XCConfigurationList", buildConfigurations=refs,
@@ -103,7 +103,8 @@ def build_project():
     app_product = product("appProduct", "Forma.app", "wrapper.application")
     widget_product = product("widgetProduct", "FormaWidget.appex", "wrapper.app-extension")
     test_product = product("testProduct", "FormaUITests.xctest", "wrapper.cfbundle")
-    products = group("Products", [app_product, widget_product, test_product])
+    personal_product = product("personalProduct", "FormaPersonale.app", "wrapper.application")
+    products = group("Products", [app_product, personal_product, widget_product, test_product])
     main = obj("main", "PBXGroup", children=[app_group, widget_group, shared_group, test_group,
                                             products], sourceTree=GROUP)
 
@@ -129,13 +130,29 @@ def build_project():
 
     embed_file = obj("embedWidgetFile", "PBXBuildFile", fileRef=widget_product,
                      settings={"ATTRIBUTES": ["RemoveHeadersOnCopy"]})
-    app = target("app", "Forma", app_product, "application", {
+    app_settings = {
         **common, "PRODUCT_BUNDLE_IDENTIFIER": "it.giacomo.Forma",
         "INFOPLIST_FILE": "App/Info.plist", "GENERATE_INFOPLIST_FILE": "NO",
-        "CODE_SIGN_ENTITLEMENTS": "App/Forma.entitlements",
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "LD_RUNPATH_SEARCH_PATHS": runpaths,
+    }
+    personal_core = obj("personalCore", "XCSwiftPackageProductDependency", package=package,
+                        productName="FormaCore")
+    personal = target("personal", "FormaPersonale", personal_product, "application", {
+        **app_settings, "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "FORMA_PERSONALE",
+        "PRODUCT_MODULE_NAME": "Forma",
+        "EXCLUDED_SOURCE_FILE_NAMES": "CloudSync.swift Health.swift WidgetSnapshotPublisher.swift",
+    }, [
+        phase("personalSources", "PBXSourcesBuildPhase",
+              [build_file("personal:" + ref, ref) for ref in app_refs]),
+        phase("personalFrameworks", "PBXFrameworksBuildPhase",
+              [obj("personalCoreBuild", "PBXBuildFile", productRef=personal_core)]),
+        phase("personalResources", "PBXResourcesBuildPhase",
+              [build_file("personalIconBuild", assets), build_file("personalPrivacyBuild", privacy)]),
+    ], packages=[personal_core])
+    app = target("app", "Forma", app_product, "application", {
+        **app_settings, "CODE_SIGN_ENTITLEMENTS": "App/Forma.entitlements",
     }, [
         phase("appSources", "PBXSourcesBuildPhase", app_sources),
         phase("frameworks", "PBXFrameworksBuildPhase", [core_build]),
@@ -159,7 +176,7 @@ def build_project():
         "SWIFT_VERSION": "5.0", "SWIFT_STRICT_CONCURRENCY": "targeted",
         "GCC_C_LANGUAGE_STANDARD": "gnu17", "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
     })
-    attributes = {key: {"CreatedOnToolsVersion": "16.0"} for key in (app, widget, tests)}
+    attributes = {key: {"CreatedOnToolsVersion": "16.0"} for key in (app, personal, widget, tests)}
     attributes[tests]["TestTargetID"] = app
     project = obj("project", "PBXProject", attributes={
         "BuildIndependentTargetsInParallel": "YES", "LastUpgradeCheck": "1600",
@@ -167,7 +184,7 @@ def build_project():
     }, buildConfigurationList=project_settings, compatibilityVersion="Xcode 14.0",
                   developmentRegion="it", hasScannedForEncodings=0, knownRegions=["it", "en", "Base"],
                   mainGroup=main, productRefGroup=products, projectDirPath="", projectRoot="",
-                  packageReferences=[package], targets=[app, widget, tests])
+                  packageReferences=[package], targets=[app, personal, widget, tests])
     return {"archiveVersion": 1, "classes": {}, "objectVersion": 56, "objects": objects,
             "rootObject": project}
 
@@ -192,21 +209,21 @@ def write_xml(path, root):
 
 
 def build_reference(parent, key):
-    is_app = key == "app"
+    name = {"app": "Forma", "personal": "FormaPersonale", "test": "FormaUITests"}[key]
     return ET.SubElement(parent, "BuildableReference", BuildableIdentifier="primary",
                          BlueprintIdentifier=uid(key),
-                         BuildableName="Forma.app" if is_app else "FormaUITests.xctest",
-                         BlueprintName="Forma" if is_app else "FormaUITests",
+                         BuildableName=name + (".xctest" if key == "test" else ".app"),
+                         BlueprintName=name,
                          ReferencedContainer="container:Forma.xcodeproj")
 
 
-def write_scheme():
+def write_scheme(app_key, name, include_tests):
     scheme = ET.Element("Scheme", LastUpgradeVersion="1600", version="1.3")
     build = ET.SubElement(scheme, "BuildAction", parallelizeBuildables="YES",
                           buildImplicitDependencies="YES")
     entries = ET.SubElement(build, "BuildActionEntries")
-    for key in ("app", "test"):
-        regular = "YES" if key == "app" else "NO"
+    for key in ([app_key, "test"] if include_tests else [app_key]):
+        regular = "YES" if key == app_key else "NO"
         entry = ET.SubElement(entries, "BuildActionEntry", buildForTesting="YES",
                               buildForRunning=regular, buildForProfiling=regular,
                               buildForArchiving=regular, buildForAnalyzing=regular)
@@ -215,8 +232,9 @@ def write_scheme():
                 "selectedLauncherIdentifier": "Xcode.DebuggerFoundation.Launcher.LLDB"}
     testing = ET.SubElement(scheme, "TestAction", buildConfiguration="Debug",
                             shouldUseLaunchSchemeArgsEnv="YES", **debugger)
-    tests = ET.SubElement(ET.SubElement(testing, "Testables"), "TestableReference", skipped="NO")
-    build_reference(tests, "test")
+    testables = ET.SubElement(testing, "Testables")
+    if include_tests:
+        build_reference(ET.SubElement(testables, "TestableReference", skipped="NO"), "test")
     launch = ET.SubElement(scheme, "LaunchAction", buildConfiguration="Debug", launchStyle="0",
                            useCustomWorkingDirectory="NO", ignoresPersistentStateOnLaunch="NO",
                            debugDocumentVersioning="YES", debugServiceExtension="internal",
@@ -226,10 +244,10 @@ def write_scheme():
                             useCustomWorkingDirectory="NO", debugDocumentVersioning="YES")
     for action in (launch, profile):
         build_reference(ET.SubElement(action, "BuildableProductRunnable", runnableDebuggingMode="0"),
-                        "app")
+                        app_key)
     ET.SubElement(scheme, "AnalyzeAction", buildConfiguration="Debug")
     ET.SubElement(scheme, "ArchiveAction", buildConfiguration="Release", revealArchiveInOrganizer="YES")
-    write_xml(PROJECT / "xcshareddata/xcschemes/Forma.xcscheme", scheme)
+    write_xml(PROJECT / f"xcshareddata/xcschemes/{name}.xcscheme", scheme)
 
 
 if __name__ == "__main__":
@@ -238,5 +256,6 @@ if __name__ == "__main__":
     workspace = ET.Element("Workspace", version="1.0")
     ET.SubElement(workspace, "FileRef", location="self:")
     write_xml(PROJECT / "project.xcworkspace/contents.xcworkspacedata", workspace)
-    write_scheme()
+    write_scheme("app", "Forma", include_tests=True)
+    write_scheme("personal", "FormaPersonale", include_tests=False)
     print("Generated", PROJECT)

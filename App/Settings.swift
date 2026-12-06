@@ -24,11 +24,13 @@ struct GoalsView: View {
             .foregroundStyle(.secondary)
         }
       }
+#if !FORMA_PERSONALE
       if onboarding {
         Section {
           NavigationLink("Recupera Forma da iCloud") { CloudSyncView() }
         }
       }
+#endif
       if forDay == nil { Section("Profilo") { TextField("Nome (facoltativo)", text: $name) } }
       Section {
         field("Calorie", "kcal", $energy)
@@ -136,6 +138,7 @@ struct SettingsView: View {
           Text("Scuro").tag("dark")
         }
       }
+#if !FORMA_PERSONALE
       Section("Integrazioni") {
         NavigationLink {
           HealthView()
@@ -148,6 +151,7 @@ struct SettingsView: View {
           Label("Sincronizzazione iCloud", systemImage: "icloud")
         }
       }
+#endif
       Section("Il tuo catalogo") {
         NavigationLink("Alimenti personali (\(store.state.customFoods.count))") {
           PersonalFoodsView()
@@ -169,7 +173,7 @@ struct SettingsView: View {
           reset = true
         }
         Text(
-          "Forma salva il diario sul dispositivo. Se attivi la sincronizzazione, una copia viene salvata nel tuo iCloud privato. Le ricerche online e i codici a barre richiesti vengono inviati a Open Food Facts."
+          "Forma salva il diario sul dispositivo. Per le ricerche online invia a Open Food Facts il testo o il codice a barre."
         ).font(.caption).foregroundStyle(.secondary)
       }
       Section("Fonti") {
@@ -193,14 +197,20 @@ struct SettingsView: View {
         Button("Annulla", role: .cancel) {}
         Button("Cancella", role: .destructive) {
           if deleteText == "ELIMINA" {
+#if !FORMA_PERSONALE
             store.cloudSync.disable()
+#endif
             Task { if await store.update({ $0 = AppState() }) { store.deleted = [] } }
           }
         }
       } message: {
+#if FORMA_PERSONALE
+        Text("Diario, ricette, peso e allenamenti saranno rimossi da questo dispositivo.")
+#else
         Text(
           "Diario, ricette, peso e allenamenti saranno rimossi da questo dispositivo. La sincronizzazione verrà disattivata su questo dispositivo. La copia eventualmente presente su iCloud sarà conservata."
         )
+#endif
       }
   }
 }
