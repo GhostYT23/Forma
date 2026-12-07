@@ -24,14 +24,33 @@ jobs:
       - name: Check that the Xcode project is reproducible
         run: |
           cp -R Forma.xcodeproj "$RUNNER_TEMP/expected.xcodeproj"
+          cp -R Apple/FormaCompleta.xcodeproj "$RUNNER_TEMP/expected-full.xcodeproj"
           python3 Scripts/generate_project.py
           diff -ru "$RUNNER_TEMP/expected.xcodeproj" Forma.xcodeproj
+          diff -ru "$RUNNER_TEMP/expected-full.xcodeproj" Apple/FormaCompleta.xcodeproj
       - name: Test FormaCore
         run: swift test -c release
+      - name: Verify default iPhone signing settings
+        run: |
+          set -euo pipefail
+          xcodebuild -project Forma.xcodeproj -list -json > "$RUNNER_TEMP/forma-project.json"
+          python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["project"]; assert p["targets"] == ["Forma"] and "Forma" in p["schemes"], p' "$RUNNER_TEMP/forma-project.json"
+          for config in Debug Release; do
+            xcodebuild -project Forma.xcodeproj -scheme Forma -configuration "$config" -destination 'generic/platform=iOS' -showBuildSettings -json > "$RUNNER_TEMP/signing.json"
+            python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          settings = json.loads((Path(os.environ["RUNNER_TEMP"]) / "signing.json").read_text())
+          app = next(item["buildSettings"] for item in settings if item["target"] == "Forma")
+          assert not app.get("CODE_SIGN_ENTITLEMENTS"), app.get("CODE_SIGN_ENTITLEMENTS")
+          assert app["CODE_SIGN_STYLE"] == "Automatic"
+          assert "FORMA_PERSONALE" in app["SWIFT_ACTIVE_COMPILATION_CONDITIONS"].split()
+          PYCODE
+          done
       - name: Build Personal Team app for iPhone
         run: |
-          xcodebuild -project Forma.xcodeproj -scheme FormaPersonale -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/personal" CODE_SIGNING_ALLOWED=NO build
-          app="$RUNNER_TEMP/personal/Build/Products/Debug-iphoneos/FormaPersonale.app"
+          xcodebuild -project Forma.xcodeproj -scheme Forma -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/personal" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/personal/Build/Products/Debug-iphoneos/Forma.app"
           test -d "$app" && test ! -d "$app/PlugIns"
       - name: Pick an available iPhone
         run: |
@@ -47,6 +66,6 @@ jobs:
               print("SIMULATOR_ID=" + phones[0]["udid"], file=output)
           PY
       - name: Build app, widget and UI tests
-        run: xcodebuild -project Forma.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" build-for-testing
+        run: xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" build-for-testing
       - name: Run UI tests
-        run: xcodebuild -project Forma.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO test-without-building
+        run: xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO test-without-building

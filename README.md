@@ -2,15 +2,23 @@
 
 Forma è un’app SwiftUI per iOS 18 e versioni successive. Tiene il diario, gli allenamenti e gli obiettivi in SwiftData sul dispositivo. La sincronizzazione tra dispositivi è facoltativa.
 
-## Installazione con Personal Team
+## Installare Forma sul proprio iPhone con Personal Team
 
-Apri `Forma.xcodeproj`, scegli lo schema **FormaPersonale** e il tuo iPhone. Nel target **FormaPersonale → Signing & Capabilities** seleziona il tuo Personal Team con la firma automatica, poi premi **⌘R**. Questo schema include diario, allenamenti, barcode e OCR. Salute, widget e sincronizzazione iCloud sono disponibili nello schema completo **Forma**, con un profilo abilitato. Entrambi usano il bundle identifier `it.giacomo.Forma` per aggiornare la stessa installazione con lo stesso team.
+1. Apri **`Forma.xcodeproj`** dalla cartella principale del repository con Xcode 16 o successivo. Nella barra in alto scegli lo schema **Forma** e il tuo iPhone con iOS 18 o successivo.
+2. Nel navigatore a sinistra seleziona il progetto blu **Forma**, poi **TARGETS → Forma → Signing & Capabilities**. Attiva **Automatically manage signing** e scegli il tuo **Personal Team**. Puoi aggiungere il tuo account Apple da **Xcode → Settings → Accounts**.
+3. Premi **⌘R**. Il progetto personale ha un unico target app e include diario, allenamenti, barcode e lettura delle etichette con OCR.
 
-## Avvio in Xcode
+Se Xcode mostra ancora **FormaPersonale**, **FormaWidget** o **FormaUITests** tra i target, chiudi la finestra. Dal Finder apri **`Forma.xcodeproj`** nella copia appena aggiornata. Controlla sotto **TARGETS** che ci sia solo **Forma**. Entrambi i progetti hanno uno schema chiamato **Forma**, quindi il solo nome nella barra in alto non identifica il progetto.
 
-1. Clona la repo e apri `Forma.xcodeproj` con Xcode 16 o successivo. Lo schema **Forma** compila l’app, il package locale FormaCore e l’estensione widget.
-2. Per il simulatore seleziona un iPhone con iOS 18 o successivo. Per installare su iPhone seleziona lo stesso team in **Signing & Capabilities** per l’app e per il widget.
-3. Il profilo dell’app deve abilitare **HealthKit**, **iCloud / CloudKit** (container `iCloud.it.giacomo.Forma`) e **App Groups** (`group.it.giacomo.Forma`). App ed estensione devono appartenere al medesimo App Group. Un team nuovo deve registrare identificatori disponibili nel proprio account Apple Developer. Se li cambi, allinea i due entitlements, il gruppo usato dal widget e gli identificatori bundle nel generatore, poi rigenera il progetto.
+### Aggiornare conservando il diario
+
+Per aggiornare un’installazione esistente, mantieni il team e il **Bundle Identifier** usati per installarla. Il valore predefinito è `it.giacomo.Forma`. Se nella tua copia precedente lo avevi personalizzato, reinserisci lo stesso valore nel target **Forma**. Premi **⌘R** per aggiornare la copia già installata. Disinstallare l’app elimina il diario locale. Un bundle identifier diverso crea un’installazione con un archivio separato.
+
+## Progetto completo con Salute, widget e iCloud
+
+1. Dalla cartella principale apri **`Apple/FormaCompleta.xcodeproj`** e scegli lo schema **Forma**. Questo progetto include l’estensione **FormaWidget** e il target **FormaUITests**.
+2. Per il simulatore seleziona un iPhone con iOS 18 o successivo. Per installare su un iPhone fisico, seleziona in **Signing & Capabilities** lo stesso team Apple Developer abilitato per app e widget.
+3. Configura per l’app **HealthKit**, **iCloud / CloudKit** (container `iCloud.it.giacomo.Forma`) e **App Groups** (`group.it.giacomo.Forma`). App ed estensione devono appartenere al medesimo App Group. Se usi identificatori propri, allineali alle configurazioni dei target, agli entitlements e ai valori usati nel codice, poi rigenera i progetti.
 4. Per distribuire la sincronizzazione, crea il primo archivio nell’ambiente CloudKit Development, verifica il tipo `FormaSnapshot` e pubblica il suo schema in Production dalla CloudKit Console prima di TestFlight.
 
 ## Integrazioni
@@ -52,7 +60,7 @@ Apri `Forma.xcodeproj`, scegli lo schema **FormaPersonale** e il tuo iPhone. Nel
 - `Widget/` contiene il target WidgetKit. L’estensione legge solo il riepilogo condiviso.
 - `Tests/` contiene i test del package e `UITests/` quelli eseguiti su simulatore.
 
-Il progetto Xcode è versionato. Dopo aver aggiunto o spostato file dei target, esegui `python3 Scripts/generate_project.py` e includi il progetto rigenerato nello stesso commit. La CI verifica la riproducibilità, esegue i test del package e compila l’app per il simulatore.
+Entrambi i progetti Xcode sono versionati. Dopo aver aggiunto o spostato file dei target, esegui `python3 Scripts/generate_project.py` e includi i progetti rigenerati nello stesso commit. La CI verifica la riproducibilità, esegue i test del package e compila l’app per il simulatore.
 
 Per i dettagli tecnici consulta [architettura](Docs/ARCHITECTURE.md), [fonti dati](Docs/DATA_SOURCES.md), [stato delle funzionalità](Docs/IMPLEMENTATION_STATUS.md) e [verifiche](Docs/VALIDATION.md).
 
@@ -64,7 +72,7 @@ xcodebuild -project Forma.xcodeproj -scheme Forma \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 xcrun simctl list devices available
 # Sostituisci l’UUID con un simulatore iPhone disponibile:
-xcodebuild -project Forma.xcodeproj -scheme Forma \
+xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma \
   -destination 'platform=iOS Simulator,id=UUID_DEL_SIMULATORE' \
   CODE_SIGNING_ALLOWED=NO test
 ```
