@@ -1,5 +1,7 @@
 # Fonti, attribuzioni e licenze
 
+Per il riepilogo delle licenze e delle attribuzioni dei dati inclusi, vedi [Third-party notices](../THIRD_PARTY_NOTICES.md). Le condizioni per il codice originale di Forma sono riportate separatamente in [Copyright](../COPYRIGHT.md).
+
 ## USDA FoodData Central
 
 U.S. Department of Agriculture, Agricultural Research Service. FoodData Central — SR Legacy, April 2018.
