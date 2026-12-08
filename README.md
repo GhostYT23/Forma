@@ -4,11 +4,15 @@ Forma is an iOS app for nutrition and strength training. It uses SwiftUI and Swi
 
 - **Nutrition:** meal diary, recipes, macros, and micronutrient tracking.
 - **Training:** workout history, sets, reps, loads, RIR, and a rest timer.
-- **Food lookup:** 7,793 offline USDA records, barcode scanning with an Open Food Facts fallback, and on-device label OCR.
+- **Food lookup:** 7,793 offline USDA SR Legacy records, a separate bundled Open Food Facts barcode index, online fallback, and on-device label OCR.
 
 **Try it:** [log a meal offline](#prima-prova-concreta). **Engineering:** [architecture](Docs/ARCHITECTURE.md), [search benchmark](Docs/VALIDATION.md#prestazioni-misurate), and [CI runs](https://github.com/GhostYT23/Forma/actions). The Linux benchmark for nine local searches went from 312.2 ms to 21.3 ms; this is a core-logic benchmark, not an iPhone measurement.
 
 **Quick start:** Open `Forma.xcodeproj` in Xcode 16 or later. Run the **Forma** scheme on an iOS 18+ simulator or use your Personal Team for a physical device. See the Italian setup guide below for the full Apple integrations and signing steps.
+
+## Portfolio and licensing
+
+Forma is public as a portfolio project. The original source code and project materials are **not open-source licensed**; see the [copyright notice](COPYRIGHT.md). The bundled USDA catalogue remains **CC0 1.0**. The Open Food Facts-derived barcode database remains **ODbL 1.0** (individual contents: **DbCL 1.0**). See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and dataset links.
 
 ## Installare Forma sul proprio iPhone con Personal Team
 
