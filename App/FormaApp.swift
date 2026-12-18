@@ -32,7 +32,7 @@ struct RootView: View {
           ProgressView("Preparazione del catalogo…")
         }
       } else if !store.state.onboarded {
-        NavigationStack { GoalsView(onboarding: true) }
+        PlanSetup()
       } else {
         MainTabs()
       }

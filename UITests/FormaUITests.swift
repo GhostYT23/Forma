@@ -15,14 +15,70 @@ final class FormaUITests: XCTestCase {
     }
     app.launch()
   }
-  func onboard() {
+  private func reveal(_ element: XCUIElement) {
+    for _ in 0..<12 where !element.isHittable { app.swipeUp() }
+    XCTAssertTrue(element.isHittable)
+  }
+
+  private func enter(_ value: String, in field: String) {
+    let input = app.textFields[field]
+    reveal(input)
+    input.tap()
+    input.typeText(value)
+  }
+
+  private func confirm() {
     let begin = app.buttons["Inizia con Forma"]
-    XCTAssertTrue(app.navigationBars["Benvenuto"].waitForExistence(timeout: 20))
-    for _ in 0..<8 where !begin.isHittable { app.swipeUp() }
-    XCTAssertTrue(begin.isHittable)
+    reveal(begin)
     begin.tap()
     XCTAssertTrue(app.tabBars.buttons["Diario"].waitForExistence(timeout: 10))
   }
+
+  func onboard() {
+    XCTAssertTrue(app.navigationBars["Benvenuto"].waitForExistence(timeout: 30))
+    let manual = app.buttons["plan-manual"]
+    reveal(manual)
+    manual.tap()
+    XCTAssertTrue(app.navigationBars["Il tuo piano"].waitForExistence(timeout: 5))
+    enter("2000", in: "goal-Calorie")
+    let calculate = app.buttons["distribute"]
+    reveal(calculate)
+    calculate.tap()
+    confirm()
+  }
+
+  func testGuidedSetupAndNamePersist() {
+    launch()
+    XCTAssertTrue(app.navigationBars["Benvenuto"].waitForExistence(timeout: 30))
+    enter("Alex", in: "plan-name")
+    let guided = app.buttons["plan-guided"]
+    reveal(guided)
+    guided.tap()
+    XCTAssertTrue(app.buttons["intent-maintain"].waitForExistence(timeout: 5))
+    app.buttons["intent-maintain"].tap()
+    let activity = app.buttons["activity-light"]
+    reveal(activity)
+    activity.tap()
+    let next = app.buttons["Continua"]
+    reveal(next)
+    next.tap()
+    XCTAssertTrue(app.navigationBars["I tuoi dati"].waitForExistence(timeout: 5))
+    enter("30", in: "plan-age")
+    enter("175", in: "plan-height")
+    enter("70", in: "plan-weight")
+    let option = app.buttons["plan-female"]
+    reveal(option)
+    option.tap()
+    let preview = app.buttons["Mostra la stima"]
+    reveal(preview)
+    preview.tap()
+    XCTAssertTrue(app.staticTexts["plan-estimate"].waitForExistence(timeout: 5))
+    confirm()
+    app.terminate()
+    launch(reset: false)
+    XCTAssertTrue(app.navigationBars["Ciao, Alex"].waitForExistence(timeout: 30))
+  }
+
   func testOptionalIntegrationsOpenWithoutRequestingPermissions() {
     launch()
     onboard()

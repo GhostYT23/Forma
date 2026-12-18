@@ -13,7 +13,7 @@ public actor OpenFoodFacts: FoodProvider {
   private var productCache: [String: (Date, Food)] = [:]
   private let agent: String
   public init(
-    session: URLSession = .shared, userAgent: String = "Forma/0.1 (https://github.com/GhostYT23/Forma)"
+    session: URLSession = .shared, userAgent: String = "Forma/0.2 (https://github.com/GhostYT23/Forma)"
   ) {
     self.session = session
     self.agent = userAgent

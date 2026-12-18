@@ -4,6 +4,7 @@ public struct AppState: Codable, Equatable, Sendable {
   public var version = 1
   public var onboarded = false
   public var name = ""
+  public var intent: NutritionIntent?
   public var goals = Goals()
   public var dayGoals: [String: Goals] = [:]
   public var meals = [

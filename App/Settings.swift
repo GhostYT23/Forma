@@ -5,8 +5,9 @@ import UniformTypeIdentifiers
 struct GoalsView: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
-  var onboarding = false
   var forDay: LocalDay?
+  var draft: PlanDraft?
+  var onConfirm: (() -> Void)?
   @State private var name = ""
   @State private var energy = ""
   @State private var protein = ""
@@ -14,60 +15,111 @@ struct GoalsView: View {
   @State private var fat = ""
   @State private var fiber = ""
   @State private var water = ""
+  @State private var split: MacroSplit = .balanced
+  @State private var loaded = false
+
   var body: some View {
     Form {
-      if onboarding {
+      if let estimate = draft?.estimate, let intent = draft?.intent {
         Section {
-          Image(systemName: "leaf.fill").font(.system(size: 44)).foregroundStyle(.green)
-          Text("Trova il tuo ritmo.").font(.largeTitle.bold())
-          Text("Alimentazione, allenamenti e progressi. Sul tuo iPhone, senza account.")
-            .foregroundStyle(.secondary)
+          ProgressView(value: 3, total: 3).accessibilityLabel("Passaggio 3 di 3")
+          Text(intent.title).font(.headline)
+          Text("\(number(estimate.targets.energy, digits: 0)) kcal")
+            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+            .accessibilityIdentifier("plan-estimate")
+          Text("Mantenimento stimato di \(number(estimate.maintenance, digits: 0)) kcal al giorno. \(adjustment(intent))")
+            .font(.subheadline)
+        } footer: {
+          Text("È una stima orientativa. Controlla i valori prima di confermare. Fibre e acqua restano modificabili separatamente.")
         }
       }
-#if !FORMA_PERSONALE
-      if onboarding {
-        Section {
-          NavigationLink("Recupera Forma da iCloud") { CloudSyncView() }
+      if forDay == nil {
+        Section("Profilo") {
+          TextField("Nome (facoltativo)", text: $name)
+          if draft == nil, let intent = store.state.intent {
+            LabeledContent("Obiettivo", value: intent.title)
+          }
         }
       }
-#endif
-      if forDay == nil { Section("Profilo") { TextField("Nome (facoltativo)", text: $name) } }
       Section {
         field("Calorie", "kcal", $energy)
+        Picker("Ripartizione", selection: $split) {
+          Text("Bilanciata").tag(MacroSplit.balanced)
+          Text("Più proteine").tag(MacroSplit.protein)
+          Text("Più carboidrati").tag(MacroSplit.carbs)
+        }
+        let p = split.percentages
+        Text("\(p.protein)% proteine · \(p.carbs)% carboidrati · \(p.fat)% grassi")
+          .font(.subheadline).foregroundStyle(.secondary)
+        Button("Calcola i macro dalle calorie") { distribute() }
+          .accessibilityIdentifier("distribute")
+      } header: {
+        Text(forDay.map { "Obiettivi del \($0.rawValue)" } ?? "Energia giornaliera")
+      } footer: {
+        Text("Premi Calcola per sostituire i grammi qui sotto con la ripartizione scelta. Puoi anche inserire i tuoi valori direttamente.")
+      }
+      Section {
         field("Proteine", "g", $protein)
         field("Carboidrati", "g", $carbs)
         field("Grassi", "g", $fat)
+        if let macroEnergy {
+          Text("I macro inseriti corrispondono a circa \(number(macroEnergy, digits: 0)) kcal con il calcolo 4/4/9. Controlla la differenza con le calorie scelte.")
+            .font(.footnote).foregroundStyle(.secondary)
+        }
+      } header: { Text("Macronutrienti") }
+      Section {
         field("Fibre", "g", $fiber)
         field("Acqua", "ml", $water)
-      } header: {
-        Text(forDay.map { "Obiettivi del \($0.rawValue)" } ?? "Obiettivi giornalieri")
       } footer: {
-        Text(
-          "I valori iniziali sono esempi modificabili, non una prescrizione personalizzata. Puoi configurarli ora o confermarli per iniziare."
-        )
-      }
-      if let macroEnergy {
-        Section {
-          Text(
-            "Questi macro corrispondono a circa \(number(macroEnergy, digits: 0)) kcal con il calcolo 4/4/9. L’obiettivo calorico resta quello che scegli. Fibre e convenzioni delle fonti possono creare differenze."
-          ).font(.caption).foregroundStyle(.secondary)
-        }
+        Text("Fibre e acqua sono riferimenti modificabili. Le esigenze individuali possono variare.")
       }
       Section {
-        PrimaryButton(title: onboarding ? "Inizia con Forma" : "Salva obiettivi", icon: "checkmark")
-        { save() }.listRowBackground(Color.clear)
+        PrimaryButton(title: store.state.onboarded ? "Salva obiettivi" : "Inizia con Forma",
+                      icon: "checkmark") { save() }.listRowBackground(Color.clear)
       }
-    }.navigationTitle(onboarding ? "Benvenuto" : "Obiettivi").onAppear {
-      let g = forDay.map { store.state.goals(on: $0) } ?? store.state.goals
-      name = store.state.name
-      energy = String(g.energy)
-      protein = String(g.protein)
-      carbs = String(g.carbs)
-      fat = String(g.fat)
-      fiber = String(g.fiber)
-      water = String(g.water)
+    }.navigationTitle(draft == nil ? "Obiettivi" : "Il tuo piano")
+      .scrollDismissesKeyboard(.immediately)
+      .onAppear {
+        guard !loaded else { return }
+        loaded = true
+        let g = draft?.estimate?.targets ?? forDay.map { store.state.goals(on: $0) } ?? store.state.goals
+        name = draft?.name ?? store.state.name
+        split = (draft == nil ? store.state.intent : draft?.intent)?.distribution ?? .balanced
+        if store.state.onboarded || draft?.estimate != nil {
+          energy = String(g.energy)
+          setMacros(g)
+        }
+        fiber = String(g.fiber)
+        water = String(g.water)
+      }
+  }
+
+  private func adjustment(_ intent: NutritionIntent) -> String {
+    switch intent {
+    case .maintain: "Il piano parte da questa stima."
+    case .lose: "La proposta riduce la stima del 10%."
+    case .gain: "La proposta aumenta la stima del 5%."
     }
   }
+
+  private func setMacros(_ goals: Goals) {
+    protein = String(goals.protein)
+    carbs = String(goals.carbs)
+    fat = String(goals.fat)
+  }
+
+  private func distribute() {
+    guard let value = NumericInput.parse(energy), value > 0 else {
+      store.error = "Inserisci le calorie giornaliere prima di calcolare i macro."
+      return
+    }
+    do {
+      var g = Goals()
+      g.energy = value
+      setMacros(try split.applying(to: g))
+    } catch { store.error = error.localizedDescription }
+  }
+
   private var macroEnergy: Double? {
     guard let protein = NumericInput.parse(protein), let carbs = NumericInput.parse(carbs),
       let fat = NumericInput.parse(fat), let goal = NumericInput.parse(energy)
@@ -76,7 +128,7 @@ struct GoalsView: View {
     return abs(estimate - goal) > 20 ? estimate : nil
   }
 
-  func field(_ title: String, _ unit: String, _ value: Binding<String>) -> some View {
+  private func field(_ title: String, _ unit: String, _ value: Binding<String>) -> some View {
     HStack {
       Text(title)
       TextField(title, text: value).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
@@ -84,12 +136,13 @@ struct GoalsView: View {
       Text(unit).font(.caption).foregroundStyle(.secondary)
     }
   }
-  func save() {
+
+  private func save() {
     guard let e = NumericInput.parse(energy), let p = NumericInput.parse(protein),
       let c = NumericInput.parse(carbs), let f = NumericInput.parse(fat),
       let fi = NumericInput.parse(fiber), let w = NumericInput.parse(water)
     else {
-      store.error = "Controlla i valori inseriti."
+      store.error = "Inserisci calorie, macro, fibre e acqua. Puoi calcolare i macro partendo dalle calorie."
       return
     }
     var g = forDay.map { store.state.goals(on: $0) } ?? store.state.goals
@@ -100,23 +153,23 @@ struct GoalsView: View {
     g.fiber = fi
     g.water = w
     let saved = g
+    let wasOnboarded = store.state.onboarded
     Task {
       if await store.update({ s in
         if let forDay {
           s.dayGoals[forDay.rawValue] = saved
         } else {
-          s.goals = saved
-          s.name = name
+          try s.confirmPlan(name: name, intent: draft == nil ? s.intent : draft?.intent, targets: saved)
         }
-        s.onboarded = true
-      }) {
-        dismiss()
+      }), wasOnboarded {
+        if let onConfirm { onConfirm() } else { dismiss() }
       }
     }
   }
 }
 struct SettingsView: View {
   @Environment(Store.self) private var store
+  @State private var recalculate = false
   @State private var export = false
   @State private var document = JSONDocument(data: Data())
   @State private var reset = false
@@ -125,6 +178,7 @@ struct SettingsView: View {
     Form {
       Section("Personalizza") {
         NavigationLink("Profilo e obiettivi") { GoalsView() }
+        Button { recalculate = true } label: { Label("Ricalcola obiettivi", systemImage: "slider.horizontal.3") }
         NavigationLink("Obiettivi di oggi") { GoalsView(forDay: LocalDay(Date())) }
         NavigationLink("Vitamine e minerali: riferimenti") { NutrientGoalsView() }
         NavigationLink("Gestisci pasti") { MealsView() }
@@ -176,6 +230,13 @@ struct SettingsView: View {
           "Forma salva il diario sul dispositivo. Per le ricerche online invia a Open Food Facts il testo o il codice a barre."
         ).font(.caption).foregroundStyle(.secondary)
       }
+      Section("Forma") {
+        LabeledContent("Versione", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
+        Link("Guida e metodo di calcolo", destination: URL(string: "https://github.com/GhostYT23/Forma/blob/main/Docs/GUIDA.md")!)
+        Link("Privacy", destination: URL(string: "https://github.com/GhostYT23/Forma/blob/main/Docs/PRIVACY.md")!)
+        Link("Segnala un problema o proponi un’idea", destination: URL(string: "https://github.com/GhostYT23/Forma/issues/new/choose")!)
+        Text("Le segnalazioni sono pubbliche. Evita dati sanitari, immagini del diario e backup personali.").font(.caption).foregroundStyle(.secondary)
+      }
       Section("Fonti") {
         Link(
           "USDA FoodData Central · CC0",
@@ -188,6 +249,7 @@ struct SettingsView: View {
         ).font(.caption).foregroundStyle(.secondary)
       }
     }.navigationTitle("Impostazioni")
+      .sheet(isPresented: $recalculate) { PlanSetup() }
       .fileExporter(
         isPresented: $export, document: document, contentType: .json,
         defaultFilename: "Forma-backup"
