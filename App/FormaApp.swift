@@ -58,7 +58,7 @@ struct RootView: View {
       }
       .alert(
         "Operazione non completata",
-        isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })
+        isPresented: Binding(get: { !store.presentingPlan && store.error != nil }, set: { if !$0 { store.error = nil } })
       ) {
         Button("OK") { store.error = nil }
       } message: {

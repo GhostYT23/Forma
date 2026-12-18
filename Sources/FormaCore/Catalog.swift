@@ -11,6 +11,7 @@ public actor Catalog {
   private var indexByID: [String: Int] = [:]
   private var aliasesByIndex: [Set<String>] = []
   private var names: [String] = []
+  private var nameTokens: [Set<String>] = []
   private var browseOrder: [Int] = []
   private static let stopWords: Set<String> = [
     "di", "del", "della", "il", "lo", "la", "le", "i", "gli",
@@ -25,6 +26,36 @@ public actor Catalog {
       if a.score != b.score { return a.score > b.score }
       if a.food.name != b.food.name { return a.food.name < b.food.name }
       return a.food.id < b.food.id
+    }
+  }
+  // Keep the worst retained hit at the root. A broad prefix can match thousands
+  // of foods even though the UI only requests one page.
+  private struct Page {
+    let limit: Int
+    var hits: [Hit] = []
+
+    mutating func insert(_ hit: Hit) {
+      if hits.count < limit {
+        hits.append(hit)
+        var child = hits.count - 1
+        while child > 0 {
+          let parent = (child - 1) / 2
+          guard Hit.precedes(hits[parent], hits[child]) else { break }
+          hits.swapAt(parent, child)
+          child = parent
+        }
+        return
+      }
+      guard Hit.precedes(hit, hits[0]) else { return }
+      var parent = 0
+      while 2 * parent + 1 < limit {
+        var child = 2 * parent + 1
+        if child + 1 < limit, Hit.precedes(hits[child], hits[child + 1]) { child += 1 }
+        guard Hit.precedes(hit, hits[child]) else { break }
+        hits[parent] = hits[child]
+        parent = child
+      }
+      hits[parent] = hit
     }
   }
   private static func baseScore(_ food: Food) -> Int {
@@ -42,6 +73,7 @@ public actor Catalog {
       indexByID[f.id] = i
       let name = Self.normalize(f.name)
       names.append(name)
+      nameTokens.append(Set(name.split(separator: " ").map(String.init)))
       let aliases = f.aliases.map { alias in
         // The bundled dictionary contains many identical, already normalized Italian aliases.
         if let cached = normalizedAliases[alias] { return cached }
@@ -76,15 +108,15 @@ public actor Catalog {
     }
     let recentIDs = Set(recent)
     let staples = normalized == "pollo" ? Self.chickenCuts : []
-    var hits: [Hit] = []
-    func append(_ food: Food, name: String, indexedAliases: Set<String>? = nil) {
+    var page = Page(limit: limit)
+    func append(_ food: Food, name: String, index: Int? = nil) {
       var score = Self.baseScore(food)
       if !tokens.isEmpty {
         if name == normalized { score += 1600 }
         if name.hasPrefix(normalized) { score += 400 }
-        let words = name.split(separator: " ")
-        if tokens.allSatisfy({ words.contains(Substring($0)) }) { score += 240 }
-        if indexedAliases?.contains(normalized)
+        let words = index.map { nameTokens[$0] } ?? Set(name.split(separator: " ").map(String.init))
+        if tokens.allSatisfy(words.contains) { score += 240 }
+        if index.map({ aliasesByIndex[$0].contains(normalized) })
           ?? food.aliases.contains(where: { Self.normalize($0) == normalized })
         {
           score += 55
@@ -93,7 +125,7 @@ public actor Catalog {
       if favorites.contains(food.id) { score += 30 }
       if recentIDs.contains(food.id) { score += 20 }
       let exact = !normalized.isEmpty && name == normalized
-      hits.append(
+      page.insert(
         Hit(food: food, order: exact ? -1 : staples.firstIndex(of: food.id) ?? .max, score: score))
     }
     var seen: Set<String> = []
@@ -132,7 +164,8 @@ public actor Catalog {
           i += 1
         }
         if found.isEmpty, token.count >= 5 {
-          for word in vocabulary where Self.oneEditApart(word, token) {
+          let letters = Array(token)
+          for word in vocabulary where Self.oneEditApart(word, letters) {
             if let ids = inverted[word] { found.formUnion(ids) }
           }
         }
@@ -145,10 +178,10 @@ public actor Catalog {
       if Task.isCancelled { return [] }
       let food = foods[index]
       if allowedIDs?.contains(food.id) != false {
-        append(food, name: names[index], indexedAliases: aliasesByIndex[index])
+        append(food, name: names[index], index: index)
       }
     }
-    return hits.sorted(by: Hit.precedes).prefix(limit).map(\.food)
+    return page.hits.sorted(by: Hit.precedes).map(\.food)
   }
   private func lowerBound(_ token: String) -> Int {
     var low = 0
@@ -159,10 +192,9 @@ public actor Catalog {
     }
     return low
   }
-  private static func oneEditApart(_ a: String, _ b: String) -> Bool {
-    let a = Array(a)
-    let b = Array(b)
-    guard abs(a.count - b.count) <= 1 else { return false }
+  private static func oneEditApart(_ word: String, _ b: [Character]) -> Bool {
+    guard abs(word.count - b.count) <= 1 else { return false }
+    let a = Array(word)
     var i = 0
     var j = 0
     var e = 0

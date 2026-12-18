@@ -37,6 +37,24 @@ final class OptimizationTests: XCTestCase, @unchecked Sendable {
     }
   }
 
+  func testTopResultsMatchUnboundedOrderAcrossPrefixesAndTypos() async throws {
+    let catalog = Catalog()
+    try await catalog.load()
+    let extra = Food(name: "Pollo al curry", nutrients: Nutrients(["energy": 120]))
+    let favorites: Set<String> = [extra.id, "usda:171077"]
+    for query in ["p", "po", "pollo", "chiken breast", "caffè", "di", "riso", "zzzzzz"] {
+      func results(_ limit: Int) async -> [String] {
+        await catalog.search(query, extras: [extra], favorites: favorites, recent: ["usda:171052"],
+                             limit: limit).map(\.id)
+      }
+      let all = await results(10000)
+      for limit in [0, 1, 2, 15, 80] {
+        let page = await results(limit)
+        XCTAssertEqual(page, Array(all.prefix(limit)), "\(query), limit \(limit)")
+      }
+    }
+  }
+
   func testRecordChangesEncodeOnlyTouchedRecordsAndRetainSchema() throws {
     let food = Food(name: "Etichetta", nutrients: Nutrients(["energy": 100]))
     var old = AppState()

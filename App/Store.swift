@@ -8,6 +8,7 @@ import SwiftUI
   @ObservationIgnored private var starting = false
   var ready = false
   var saving = false
+  var presentingPlan = false
   var error: String?
   var startupError: String?
   private(set) var revision: UInt = 0

@@ -169,7 +169,6 @@ struct GoalsView: View {
 }
 struct SettingsView: View {
   @Environment(Store.self) private var store
-  @State private var recalculate = false
   @State private var export = false
   @State private var document = JSONDocument(data: Data())
   @State private var reset = false
@@ -178,7 +177,7 @@ struct SettingsView: View {
     Form {
       Section("Personalizza") {
         NavigationLink("Profilo e obiettivi") { GoalsView() }
-        Button { recalculate = true } label: { Label("Ricalcola obiettivi", systemImage: "slider.horizontal.3") }
+        Button { store.presentingPlan = true } label: { Label("Ricalcola obiettivi", systemImage: "slider.horizontal.3") }
         NavigationLink("Obiettivi di oggi") { GoalsView(forDay: LocalDay(Date())) }
         NavigationLink("Vitamine e minerali: riferimenti") { NutrientGoalsView() }
         NavigationLink("Gestisci pasti") { MealsView() }
@@ -249,7 +248,14 @@ struct SettingsView: View {
         ).font(.caption).foregroundStyle(.secondary)
       }
     }.navigationTitle("Impostazioni")
-      .sheet(isPresented: $recalculate) { PlanSetup() }
+      .sheet(isPresented: Binding(get: { store.presentingPlan }, set: { store.presentingPlan = $0 })) {
+        PlanSetup()
+          .disabled(store.saving)
+          .interactiveDismissDisabled(store.saving)
+          .alert("Controlla il piano", isPresented: Binding(
+            get: { store.error != nil }, set: { if !$0 { store.error = nil } })
+          ) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
+      }
       .fileExporter(
         isPresented: $export, document: document, contentType: .json,
         defaultFilename: "Forma-backup"
