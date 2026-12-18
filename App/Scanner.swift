@@ -18,9 +18,11 @@ struct ScannerView: View {
         Color.black.ignoresSafeArea()
         if allowed {
           if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
-            VisionScanner(onCode: onCode, onFailure: { failure = $0 })
+            VisionScanner(onCode: { @MainActor @Sendable code in onCode(code) },
+                          onFailure: { failure = $0 })
           } else {
-            LegacyScanner(onCode: onCode, onFailure: { failure = $0 })
+            LegacyScanner(onCode: { @MainActor @Sendable code in onCode(code) },
+                          onFailure: { failure = $0 })
           }
           VStack {
             Text("Inquadra il codice EAN o UPC-A").font(.headline).padding().background(

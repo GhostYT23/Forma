@@ -213,7 +213,7 @@ public struct DiaryEntry: Codable, Equatable, Identifiable, Sendable {
     return v
   }
 }
-public struct Goals: Codable, Equatable, Sendable {
+public struct Goals: Codable, Hashable, Sendable {
   public var energy: Double = 2200
   public var protein: Double = 150
   public var carbs: Double = 250

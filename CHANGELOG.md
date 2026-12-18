@@ -1,6 +1,11 @@
 # Novità di Forma
 
-## 0.2.0 · build 2
+## 0.2.1 · build 3
+
+- La schermata di conferma riceve insieme il nome, l’obiettivo e la stima calcolata. La prova su simulatore verifica anche le calorie visualizzate e il valore nel campo modificabile.
+- Contrasto più alto per il percorso manuale e gestione esplicita sul thread principale dei risultati dello scanner.
+
+## 0.2.0 · build 2 · anteprima
 
 - **Primo avvio guidato.** Nome facoltativo, obiettivo, attività e stima orientativa. Puoi usare un piano manuale senza dati fisici.
 - **Macro modificabili.** Tre ripartizioni, calcolo dei grammi e controllo dello scarto rispetto alle calorie scelte.

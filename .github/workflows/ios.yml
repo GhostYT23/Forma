@@ -52,6 +52,24 @@ jobs:
           assert "FORMA_PERSONALE" in app["SWIFT_ACTIVE_COMPILATION_CONDITIONS"].split()
           PYCODE
           done
+      - name: Build Personal Team app for iPhone
+        run: |
+          xcodebuild -project Forma.xcodeproj -scheme Forma -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/personal" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/personal/Build/Products/Debug-iphoneos/Forma.app"
+          test -d "$app" && test ! -d "$app/PlugIns"
+
+  interface:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      # Download the exact event commit. This also supports SHA-256 repositories.
+      - name: Fetch source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/forma.tar.gz"
+          tar -xzf "$RUNNER_TEMP/forma.tar.gz" --strip-components=1
       - name: Pick an available iPhone
         run: |
           python3 - <<'PY'
@@ -65,14 +83,9 @@ jobs:
           with Path(os.environ["GITHUB_ENV"]).open("a") as output:
               print("SIMULATOR_ID=" + phones[0]["udid"], file=output)
           PY
-      - name: Start simulator while building
-        run: xcrun simctl boot "$SIMULATOR_ID"
-      - name: Build Personal Team app for iPhone
-        run: |
-          xcodebuild -project Forma.xcodeproj -scheme Forma -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/personal" CODE_SIGNING_ALLOWED=NO build
-          app="$RUNNER_TEMP/personal/Build/Products/Debug-iphoneos/Forma.app"
-          test -d "$app" && test ! -d "$app/PlugIns"
       - name: Build app, widget and UI tests
         run: xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" build-for-testing
-      - name: Run UI tests
-        run: xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO test-without-building
+      - name: Verify the guided estimate and relaunch
+        run: xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO test-without-building -only-testing:FormaUITests/FormaUITests/testGuidedSetupAndNamePersist
+      - name: Verify manual setup, accessibility, diary and integrations
+        run: xcodebuild -project Apple/FormaCompleta.xcodeproj -scheme Forma -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO test-without-building -skip-testing:FormaUITests/FormaUITests/testGuidedSetupAndNamePersist

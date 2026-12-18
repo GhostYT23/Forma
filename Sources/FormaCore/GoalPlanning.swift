@@ -66,7 +66,7 @@ public enum GoalPlanner {
     }
   }
 
-  public struct Estimate: Sendable {
+  public struct Estimate: Hashable, Sendable {
     public let maintenance: Double
     public let targets: Goals
   }

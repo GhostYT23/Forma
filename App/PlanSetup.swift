@@ -1,7 +1,7 @@
 import FormaCore
 import SwiftUI
 
-struct PlanDraft {
+struct PlanDraft: Hashable {
   let name: String
   let intent: NutritionIntent?
   let estimate: GoalPlanner.Estimate?
@@ -17,10 +17,16 @@ struct PlanSetup: View {
   @State private var age = ""
   @State private var height = ""
   @State private var weight = ""
-  @State private var estimate: GoalPlanner.Estimate?
   @State private var path: [Step] = []
   @State private var started = false
-  private enum Step: Hashable { case priorities, measurements, review, manual }
+  private enum Step: Hashable {
+    case priorities, measurements
+    case review(PlanDraft)
+  }
+
+  private func manualPlan() {
+    path.append(.review(PlanDraft(name: name, intent: nil, estimate: nil)))
+  }
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -36,10 +42,8 @@ struct PlanSetup: View {
           switch step {
           case .priorities: priorities
           case .measurements: measurements
-          case .review, .manual:
-            GoalsView(draft: PlanDraft(name: name, intent: step == .manual ? nil : intent,
-                                       estimate: step == .manual ? nil : estimate),
-                      onConfirm: { dismiss() })
+          case .review(let plan):
+            GoalsView(draft: plan, onConfirm: { dismiss() })
           }
         }
     }
@@ -75,10 +79,10 @@ struct PlanSetup: View {
         PrimaryButton(title: "Crea il mio piano", icon: "arrow.right") {
           path.append(.priorities)
         }.accessibilityIdentifier("plan-guided")
-        Button { path.append(.manual) } label: {
+        Button { manualPlan() } label: {
           Label("Ho già un piano", systemImage: "slider.horizontal.3")
             .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
-        }.buttonStyle(.bordered).accessibilityIdentifier("plan-manual")
+        }.buttonStyle(.bordered).tint(.primary).accessibilityIdentifier("plan-manual")
         Text("Puoi inserire i tuoi obiettivi a mano senza fornire dati fisici. Nessun account richiesto.")
           .font(.footnote).foregroundStyle(.secondary)
 #if !FORMA_PERSONALE
@@ -145,7 +149,7 @@ struct PlanSetup: View {
       Section {
         ProgressView(value: 2, total: 3).accessibilityLabel("Passaggio 2 di 3")
         Text("La stima è pensata per adulti dai 19 ai 78 anni. In gravidanza, allattamento, in presenza di disturbi alimentari o esigenze cliniche, usa un piano concordato con un professionista.")
-        Button("Inserisci un piano a mano") { path.append(.manual) }
+        Button("Inserisci un piano a mano") { manualPlan() }
       }
       Section {
         input("Età", "anni", $age, "age")
@@ -186,9 +190,9 @@ struct PlanSetup: View {
       return
     }
     do {
-      estimate = try GoalPlanner.estimate(age: years, heightCM: cm, weightKG: kg,
+      let estimate = try GoalPlanner.estimate(age: years, heightCM: cm, weightKG: kg,
         coefficient: coefficient, activity: activity, intent: intent, preserving: store.state.goals)
-      path.append(.review)
+      path.append(.review(PlanDraft(name: name, intent: intent, estimate: estimate)))
     } catch { store.error = error.localizedDescription }
   }
 }

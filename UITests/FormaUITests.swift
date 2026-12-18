@@ -16,7 +16,10 @@ final class FormaUITests: XCTestCase {
     app.launch()
   }
   private func reveal(_ element: XCUIElement) {
-    for _ in 0..<12 where !element.isHittable { app.swipeUp() }
+    for _ in 0..<12 {
+      if element.isHittable { return }
+      app.swipeUp()
+    }
     XCTAssertTrue(element.isHittable)
   }
 
@@ -72,7 +75,17 @@ final class FormaUITests: XCTestCase {
     let preview = app.buttons["Mostra la stima"]
     reveal(preview)
     preview.tap()
-    XCTAssertTrue(app.staticTexts["plan-estimate"].waitForExistence(timeout: 5))
+    guard app.navigationBars["Il tuo piano"].waitForExistence(timeout: 10) else {
+      XCTFail("No review after entering synthetic data. " + app.debugDescription)
+      return
+    }
+    let estimate = app.descendants(matching: .any).matching(identifier: "plan-estimate").firstMatch
+    guard estimate.waitForExistence(timeout: 5) else {
+      XCTFail("Missing preview. " + app.debugDescription)
+      return
+    }
+    XCTAssertEqual(estimate.label.filter { $0.isNumber }, "2040")
+    XCTAssertEqual(app.textFields["goal-Calorie"].value as? String, "2040.0")
     confirm()
     app.terminate()
     launch(reset: false)
