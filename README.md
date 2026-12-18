@@ -14,6 +14,8 @@ Forma riunisce pasti, acqua, peso e allenamenti in un diario personale. Puoi cer
 
 [Scarica Forma](https://github.com/GhostYT23/Forma/releases/latest) · [Guida e installazione](Docs/GUIDA.md) · [Novità](CHANGELOG.md) · [Assistenza](.github/SUPPORT.md)
 
+<img src="Docs/Images/primo-avvio.png" width="202" align="right" alt="Schermata di benvenuto di Forma su simulatore iPhone con campo nome e scelta tra piano guidato e manuale">
+
 ## Il primo piano
 
 **Crea il mio piano** propone una stima delle calorie e una ripartizione tra proteine, carboidrati e grassi. Scegli un obiettivo e il livello di attività, controlla il risultato e modifica i valori prima di confermare. Il nome è facoltativo.
@@ -21,6 +23,8 @@ Forma riunisce pasti, acqua, peso e allenamenti in un diario personale. Puoi cer
 **Ho già un piano** consente di inserire i propri obiettivi senza fornire dati fisici. Se hai già un diario, lo ritrovi all’apertura. Puoi rifare il questionario da **Oggi → Impostazioni → Ricalcola obiettivi**.
 
 La stima è orientativa e pensata per adulti dai 19 ai 78 anni. Per esigenze cliniche rivolgiti a un professionista. [Come funziona il calcolo](Docs/GUIDA.md#metodo-di-calcolo)
+
+<br clear="right">
 
 ## Una giornata con Forma
 
