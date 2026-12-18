@@ -1,6 +1,35 @@
 # Report di verifica
 
-## Integrazioni di dicembre 2026
+## Versione 0.2.0
+
+Sul codice della revisione `56b74d0`, Swift 6.1.2 su Linux x86_64 ha eseguito 76 test XCTest in Debug (9,675 s) e Release (7,081 s), senza errori o test saltati, con le due risposte di staging Open Food Facts. Prima delle modifiche la suite Release conteneva 68 test (6,185 s). Il tempo totale comprende ora anche i nuovi test. I controlli GitHub si eseguono senza le due risposte facoltative.
+
+I nuovi test coprono coefficienti e attività, valori fuori intervallo, tre ripartizioni tra 1.500 e 4.500 kcal, conservazione degli obiettivi per giorno, decodifica degli archivi precedenti e confronto con l’ordinamento completo. Le prove su simulatore verificano anche il percorso guidato e il nome dopo il riavvio. Vedi [risultati per commit](https://github.com/GhostYT23/Forma/actions/workflows/ios.yml).
+
+### Ricerca nel catalogo
+
+| Variante | Mediana su nove ricerche |
+| --- | ---: |
+| Prima della modifica al catalogo | 54,41 ms |
+| Parole indicizzate e confronto dei refusi semplificato | 41,14 ms |
+| Anche coda limitata alla pagina richiesta | 9,78 ms |
+
+Confronto locale con Swift in Release, 3 passaggi di riscaldamento e 15 misurazioni per versione, sullo stesso catalogo di 7.793 alimenti. La mediana finale equivale a circa 5,6 volte la velocità originale. Le liste ordinate degli ID coincidono in 141 confronti, inclusi prefissi, refusi, preferiti ed elementi recenti. L’indice aggiunge memoria residente. Il caricamento iniziale, la rete, il rendering e la memoria su dispositivo non sono inclusi nella misura. Le prove storiche sotto usano ambienti differenti.
+
+[Dati grezzi](Benchmarks/search.csv) · [Programma di confronto](Benchmarks/FoodBench.swift)
+
+Per ripetere il confronto su Linux salva il programma fuori dal repository e compila una volta con il catalogo di `a24f629` e una con quello di `56b74d0`. Esegui i comandi su ciascuna copia contenente il programma in `/tmp/FoodBench.swift`.
+
+```sh
+export SWIFT_DETERMINISTIC_HASHING=1
+swift build -c release -j 2
+swiftc -O -parse-as-library -I .build/release/Modules /tmp/FoodBench.swift .build/release/FormaCore.build/*.swift.o -o .build/release/FoodBench
+.build/release/FoodBench > /tmp/forma-$(git rev-parse --short HEAD).log
+```
+
+Confronta le righe `check` dei due log. Per ogni log calcola la mediana delle ultime 15 righe `batch` dopo la conversione in millisecondi.
+
+## Integrazioni di dicembre 2026 · storico
 
 Su Linux con Swift 6.0.3 sono passati tutti i 66 test Release, incluse le fixture Open Food Facts. I casi aggiunti coprono colonne e unità delle etichette, snapshot del widget, conflitti tra dispositivi e ripristino su una nuova installazione. Il workflow **Forma checks** pubblica per ogni commit l’esito di build e test su macOS. Autorizzazioni Salute, riconoscimento dalla fotocamera e scambio su due iPhone firmati richiedono una verifica con dispositivi reali.
 

@@ -1,0 +1,24 @@
+name: Proposta di miglioramento
+description: Una funzione che manca o un percorso che vorresti semplificare.
+title: '[Idea] '
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: '**Questo modulo è pubblico.** Usa dati inventati. Non allegare esportazioni JSON, informazioni sanitarie,
+      fotografie personali o immagini identificabili. Per questioni cliniche rivolgiti a un professionista.'
+- type: textarea
+  id: need
+  attributes:
+    label: Quale azione vorresti rendere più semplice?
+    description: Descrivi il caso d’uso senza dati personali.
+  validations:
+    required: true
+- type: textarea
+  id: idea
+  attributes:
+    label: Come immagini la soluzione?
+    description: Indica il risultato desiderato e le eventuali alternative.
+  validations:
+    required: false

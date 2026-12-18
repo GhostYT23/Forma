@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guida e domande frequenti
+    url: https://github.com/GhostYT23/Forma/blob/main/Docs/GUIDA.md
+    about: Installazione, questionario, macro, dati e aggiornamenti.
+  - name: Sicurezza e informazioni riservate
+    url: https://github.com/GhostYT23/Forma/blob/main/SECURITY.md
+    about: Prima di pubblicare dettagli di una vulnerabilità, leggi la procedura.

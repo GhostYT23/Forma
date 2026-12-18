@@ -1,0 +1,107 @@
+name: Forma release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - name: Fetch exact commit (including SHA-256 repositories)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/forma.tar.gz"
+          tar -xzf "$RUNNER_TEMP/forma.tar.gz" --strip-components=1
+      - name: Test release
+        run: swift test -c release
+      - name: Build and verify both personal packages
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist "$RUNNER_TEMP/Payload"
+          for sdk in iphoneos iphonesimulator; do
+            platform=iOS
+            if [[ "$sdk" == iphonesimulator ]]; then platform='iOS Simulator'; fi
+            xcodebuild -quiet -project Forma.xcodeproj -scheme Forma -configuration Release \
+              -sdk "$sdk" -destination "generic/platform=$platform" \
+              -derivedDataPath "$RUNNER_TEMP/out" CODE_SIGNING_ALLOWED=NO build
+            app="$RUNNER_TEMP/out/Build/Products/Release-$sdk/Forma.app"
+            version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            [[ -z "$RELEASE_TAG" || "$RELEASE_TAG" == "v$version" ]]
+            test -x "$app/Forma"
+            test -s "$app/Assets.car"
+            test -s "$app/PrivacyInfo.xcprivacy"
+            test ! -d "$app/PlugIns"
+            test ! -e "$app/embedded.mobileprovision"
+            for resource in Sources/FormaCore/Resources/*; do
+              cmp "$resource" "$(find "$app" -name "$(basename "$resource")" -type f)"
+            done
+            cp COPYRIGHT.md THIRD_PARTY_NOTICES.md "$app/"
+            if [[ "$sdk" == iphoneos ]]; then
+              ditto "$app" "$RUNNER_TEMP/Payload/Forma.app"
+              ditto -c -k --norsrc --keepParent "$RUNNER_TEMP/Payload" "dist/Forma-$version-unsigned.ipa"
+            else
+              ditto -c -k --norsrc --keepParent "$app" "dist/Forma-$version-simulator.zip"
+            fi
+          done
+          cd dist
+          unzip -tq ./*.ipa
+          unzip -tq ./*.zip
+          shasum -a 256 ./*.ipa ./*.zip | tee SHA256SUMS.txt
+          shasum -a 256 -c SHA256SUMS.txt
+      - name: Launch the packaged app in a clean iPhone simulator
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for os, group in devices.items()
+                     if "iOS-" in os and int(os.split("iOS-")[1].split("-")[0]) >= 18
+                     for d in group if d["name"].startswith("iPhone") and d["state"] == "Shutdown"))
+          ')
+          xcrun simctl bootstatus "$device" -b
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/preview"
+          app="$RUNNER_TEMP/preview/Forma.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl install "$device" "$app"
+          pid=$(xcrun simctl launch "$device" "$bundle" -AppleLanguages '(it)' -AppleLocale it_IT | awk 'END {print $NF}')
+          sleep 18
+          kill -0 "$pid"
+          xcrun simctl io "$device" screenshot dist/Forma.png
+          xcrun simctl shutdown "$device"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Forma
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Forma
+          path: dist
+      - name: Verify the transfer and prepare a draft
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "Forma ${GITHUB_REF_NAME#v}" \
+            --notes "Edizione personale, senza firma Apple. Vedi COPYRIGHT.md e THIRD_PARTY_NOTICES.md." \
+            ./*.ipa ./*.zip SHA256SUMS.txt Forma.png

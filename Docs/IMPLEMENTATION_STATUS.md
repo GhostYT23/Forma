@@ -1,4 +1,4 @@
-# Stato dell’implementazione — 5 dicembre 2026
+# Stato dell’implementazione — versione 0.2.0
 
 La tabella descrive le funzionalità integrate. Gli esiti delle build e dei test su simulatore sono disponibili nella scheda Actions. Le prove su iPhone fisico sono indicate separatamente.
 
@@ -6,7 +6,7 @@ La tabella descrive le funzionalità integrate. Gli esiti delle build e dei test
 |---|---|---|
 | Progetto e architettura | Implementato | Xcode project, package locale, core testabile, schema SwiftData V1, adapter actor |
 | Dashboard e navigazione | Implementato, QA Apple pendente | Cinque sezioni, calorie/macro, pasti, acqua, tema sistema/chiaro/scuro |
-| Onboarding | Parziale | Nome e obiettivi manuali; niente stima Mifflin, profilo antropometrico o preferenze alimentari strutturate |
+| Primo avvio | Implementato | Nome facoltativo, obiettivo, attività, stima Mifflin–St Jeor o inserimento manuale e tre ripartizioni modificabili. Le misure del questionario restano transitorie |
 | Diario | Implementato | Data, pasti, quantità, modifica, spostamento data/pasto, duplicazione, copia giornata o singolo pasto, undo eliminazioni |
 | Pasti | Implementato | Creazione, modifica, ordine, nascondi, eliminazione con migrazione dello storico |
 | Catalogo | Implementato | 7.793 record autentici USDA, sinonimi, 191 nomi italiani; no traduzione completa |
@@ -21,7 +21,7 @@ La tabella descrive le funzionalità integrate. Gli esiti delle build e dei test
 | Allenamenti | Implementato / parziale | 24 esercizi, personalizzati, schede da sessioni, serie/tipi/RIR/carichi, timer, storico, volume, stima 1RM. No superserie, RPE o editor completo delle schede |
 | Corpo | Parziale | Peso e media mobile; no circonferenze, BF, foto private |
 | Analisi | Parziale | Calorie 7/30/90 giorni, nutrienti 1/7/14/30 giorni, peso, progressi esercizi. No intervallo arbitrario o report avanzati |
-| Persistenza | Implementata, integrazione iOS pendente | SwiftData transazionale per record; load intero in memoria da ottimizzare per grandi archivi |
+| Persistenza | Implementata, collaudo su dispositivo pendente | SwiftData transazionale per record; load intero in memoria da ottimizzare per grandi archivi |
 | Privacy/export | Implementato / verifica pubblicazione pendente | Archivio locale con sincronizzazione iCloud facoltativa, export JSON, cancellazione; no import backup UI, no revisione legale/App Store |
 | HealthKit | Implementato, prova su iPhone pendente | Lettura su richiesta di passi, energia attiva e peso del giorno |
 | Widget | Implementato, prova su dispositivo pendente | Riepilogo di energia e acqua con App Group |

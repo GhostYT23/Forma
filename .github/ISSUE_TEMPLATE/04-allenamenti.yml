@@ -1,0 +1,31 @@
+name: Allenamenti e recupero
+description: Serie, routine, ripetizioni, carichi, statistiche o timer.
+title: '[Allenamenti] '
+labels:
+- allenamenti
+body:
+- type: markdown
+  attributes:
+    value: '**Questo modulo è pubblico.** Usa dati inventati. Non allegare esportazioni JSON, informazioni sanitarie,
+      fotografie personali o immagini identificabili. Per questioni cliniche rivolgiti a un professionista.'
+- type: input
+  id: version
+  attributes:
+    label: Versione e ambiente
+    description: Versione di Forma, iOS o iPadOS, edizione personale o completa. Se non si apre indica il file scaricato.
+  validations:
+    required: true
+- type: textarea
+  id: example
+  attributes:
+    label: Sessione di esempio
+    description: Usa una routine inventata e descrivi le azioni in ordine.
+  validations:
+    required: true
+- type: textarea
+  id: result
+  attributes:
+    label: Che cosa ti aspettavi e che cosa è successo?
+    description: Riporta solo il testo dell’errore privo di dati personali.
+  validations:
+    required: true

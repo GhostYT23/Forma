@@ -1,0 +1,32 @@
+name: Catalogo, codice a barre o etichetta
+description: Prodotto mancante, valori incoerenti, unità errate o problemi con lo scanner.
+title: '[Catalogo] '
+labels:
+- catalogo
+body:
+- type: markdown
+  attributes:
+    value: '**Questo modulo è pubblico.** Usa dati inventati. Non allegare esportazioni JSON, informazioni sanitarie,
+      fotografie personali o immagini identificabili. Per questioni cliniche rivolgiti a un professionista.'
+- type: input
+  id: version
+  attributes:
+    label: Versione e ambiente
+    description: Versione di Forma, iOS o iPadOS, edizione personale o completa. Se non si apre indica il file scaricato.
+  validations:
+    required: true
+- type: input
+  id: source
+  attributes:
+    label: Prodotto e fonte
+    description: Indica nome generico, codice commerciale o ID USDA. Specifica offline, Open Food Facts oppure OCR.
+  validations:
+    required: true
+- type: textarea
+  id: units
+  attributes:
+    label: Valori visualizzati e valori attesi
+    description: Riporta il confronto per 100 g, per 100 ml o per porzione. Non allegare scontrini o immagini del
+      diario.
+  validations:
+    required: true

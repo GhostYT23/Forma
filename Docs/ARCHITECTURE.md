@@ -10,6 +10,12 @@
 - `Tests`: XCTest del dominio e networking con URLProtocol controllato; test di payload live opzionali.
 - `UITests`: test di interfaccia per il simulatore iOS.
 
+## Profilo, obiettivi e ricerca
+
+`PlanSetup` gestisce localmente i passaggi del questionario. `GoalPlanner` restituisce una stima del mantenimento e gli obiettivi modificabili. Solo la conferma in `GoalsView` passa da `Store.update` e `AppState.confirmPlan`. La proprietà opzionale `intent` usa il formato Codable esistente nei metadata V1. La sua assenza non riapre il questionario di un utente già configurato. La sincronizzazione usa lo stesso snapshot. Età, misure, coefficiente e attività non sono campi di AppState.
+
+`Catalog` indicizza anche le parole dei nomi normalizzati per il punteggio. Una coda con priorità conserva al massimo i risultati richiesti con il peggiore in cima. Solo la pagina finale viene ordinata. La coda usa lo stesso confronto per rilevanza, nome e ID. Questo limita il lavoro di ordinamento a O(n log k) per n candidati e k risultati, con un costo aggiuntivo in memoria per l’indice delle parole.
+
 ## Decisioni
 
 ### Valori e snapshot
@@ -56,7 +62,7 @@ CloudKit usa il database privato e un asset per l’archivio. L’app conserva l
 
 ## Rischi residui
 
-- Build Apple e UI ancora da validare: il parser Swift su Linux non effettua il type-checking di SwiftUI, SwiftData o AVFoundation.
+- Controllare [Forma checks](https://github.com/GhostYT23/Forma/actions/workflows/ios.yml) per la compilazione Apple e le prove su simulatore di ciascuna revisione del codice.
 - Store SwiftData, fotocamera e protezione file richiedono verifica sul dispositivo.
 - OFF usa un endpoint legacy per full-text: adapter isolato per futura migrazione; niente backend gestito.
 - Ricerca italiana ampia tramite sinonimi, ma traduzioni nominali ancora limitate.

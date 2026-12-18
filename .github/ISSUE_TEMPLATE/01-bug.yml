@@ -1,0 +1,31 @@
+name: Errore dell’app
+description: Installazione, arresti, interfaccia, accessibilità o integrazioni Apple.
+title: '[Bug] '
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: '**Questo modulo è pubblico.** Usa dati inventati. Non allegare esportazioni JSON, informazioni sanitarie,
+      fotografie personali o immagini identificabili. Per questioni cliniche rivolgiti a un professionista.'
+- type: input
+  id: version
+  attributes:
+    label: Versione e ambiente
+    description: Versione di Forma, iOS o iPadOS, edizione personale o completa. Se non si apre indica il file scaricato.
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Passaggi per riprodurre il problema
+    description: Indica schermata, azioni, frequenza e permessi coinvolti.
+  validations:
+    required: true
+- type: textarea
+  id: result
+  attributes:
+    label: Che cosa ti aspettavi e che cosa è successo?
+    description: Riporta solo il testo dell’errore privo di dati personali.
+  validations:
+    required: true

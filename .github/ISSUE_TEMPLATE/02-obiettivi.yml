@@ -1,0 +1,31 @@
+name: Piano e diario
+description: Questionario, calcolo dei macro, calorie o totali dei pasti.
+title: '[Diario] '
+labels:
+- nutrizione
+body:
+- type: markdown
+  attributes:
+    value: '**Questo modulo è pubblico.** Usa dati inventati. Non allegare esportazioni JSON, informazioni sanitarie,
+      fotografie personali o immagini identificabili. Per questioni cliniche rivolgiti a un professionista.'
+- type: input
+  id: version
+  attributes:
+    label: Versione e ambiente
+    description: Versione di Forma, iOS o iPadOS, edizione personale o completa. Se non si apre indica il file scaricato.
+  validations:
+    required: true
+- type: textarea
+  id: example
+  attributes:
+    label: Esempio con valori fittizi
+    description: Indica il percorso guidato o manuale, le unità e i passaggi. Evita peso, età e diario reali.
+  validations:
+    required: true
+- type: textarea
+  id: result
+  attributes:
+    label: Che cosa ti aspettavi e che cosa è successo?
+    description: Riporta solo il testo dell’errore privo di dati personali.
+  validations:
+    required: true
