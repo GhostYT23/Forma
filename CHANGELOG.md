@@ -1,6 +1,11 @@
 # Novità di Forma
 
-## 0.2.1 · build 3
+## 0.2.2 · build 4
+
+- Il questionario presenta la scelta del coefficiente prima dei campi numerici. Le righe di scelta rispondono su tutta la superficie e gli avvisi indicano il campo da correggere.
+- Comprende le modifiche delle due anteprime successive al diario originale.
+
+## 0.2.1 · build 3 · anteprima
 
 - La schermata di conferma riceve insieme il nome, l’obiettivo e la stima calcolata. La prova su simulatore verifica anche le calorie visualizzate e il valore nel campo modificabile.
 - Contrasto più alto per il percorso manuale e gestione esplicita sul thread principale dei risultati dello scanner.

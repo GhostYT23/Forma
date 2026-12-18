@@ -20,7 +20,8 @@ struct PlanSetup: View {
   @State private var path: [Step] = []
   @State private var started = false
   private enum Step: Hashable {
-    case priorities, measurements
+    case priorities
+    case measurements(NutritionIntent, GoalPlanner.Activity)
     case review(PlanDraft)
   }
 
@@ -41,7 +42,8 @@ struct PlanSetup: View {
         .navigationDestination(for: Step.self) { step in
           switch step {
           case .priorities: priorities
-          case .measurements: measurements
+          case .measurements(let target, let level):
+            measurements(target: target, level: level)
           case .review(let plan):
             GoalsView(draft: plan, onConfirm: { dismiss() })
           }
@@ -111,7 +113,9 @@ struct PlanSetup: View {
           choice(label.0, detail: label.1, selected: item == activity) { activity = item }
             .accessibilityIdentifier("activity-\(item.rawValue)")
         }
-        PrimaryButton(title: "Continua", icon: "arrow.right") { path.append(.measurements) }
+        PrimaryButton(title: "Continua", icon: "arrow.right") {
+          if let intent, let activity { path.append(.measurements(intent, activity)) }
+        }
           .disabled(intent == nil || activity == nil)
           .opacity(intent == nil || activity == nil ? 0.45 : 1)
       }.frame(maxWidth: 560).padding(20).frame(maxWidth: .infinity)
@@ -138,39 +142,39 @@ struct PlanSetup: View {
         Spacer()
         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
           .foregroundStyle(selected ? Color.green : Color.secondary).accessibilityHidden(true)
-      }.padding(16).background(Color(uiColor: .secondarySystemGroupedBackground),
+      }.padding(16).contentShape(Rectangle()).background(Color(uiColor: .secondarySystemGroupedBackground),
                                in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(selected ? Color.green : .clear, lineWidth: 2))
     }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
   }
 
-  private var measurements: some View {
-    Form {
-      Section {
+  private func measurements(target: NutritionIntent, level: GoalPlanner.Activity) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 16) {
         ProgressView(value: 2, total: 3).accessibilityLabel("Passaggio 2 di 3")
-        Text("La stima è pensata per adulti dai 19 ai 78 anni. In gravidanza, allattamento, in presenza di disturbi alimentari o esigenze cliniche, usa un piano concordato con un professionista.")
-        Button("Inserisci un piano a mano") { manualPlan() }
-      }
-      Section {
-        input("Età", "anni", $age, "age")
-        input("Altezza", "cm", $height, "height")
-        input("Peso", "kg", $weight, "weight")
-      }
-      Section {
+        Text("Coefficiente della formula").font(.title2.bold())
+        Text("La formula Mifflin–St Jeor usa due coefficienti basati sul sesso. Forma usa le tue risposte solo per la stima.")
+          .font(.subheadline).foregroundStyle(.secondary)
         choice("Femminile", detail: nil, selected: coefficient == .female) { coefficient = .female }
           .accessibilityIdentifier("plan-female")
         choice("Maschile", detail: nil, selected: coefficient == .male) { coefficient = .male }
           .accessibilityIdentifier("plan-male")
-      } header: {
-        Text("Coefficiente della formula")
-      } footer: {
-        Text("La formula Mifflin–St Jeor usa due coefficienti basati sul sesso. Forma usa questi dati solo per il calcolo e non li aggiunge al diario o al backup.")
-      }
-      Section {
-        PrimaryButton(title: "Mostra la stima", icon: "chart.pie.fill") { calculate() }
-          .listRowBackground(Color.clear)
-      }
-    }.navigationTitle("I tuoi dati").scrollDismissesKeyboard(.immediately)
+        Card {
+          input("Età", "anni", $age, "age")
+          Divider()
+          input("Altezza", "cm", $height, "height")
+          Divider()
+          input("Peso", "kg", $weight, "weight")
+        }
+        Text("Stima per adulti dai 19 ai 78 anni. In gravidanza, allattamento, in presenza di disturbi alimentari o esigenze cliniche, usa un piano concordato con un professionista.")
+          .font(.footnote).foregroundStyle(.secondary)
+        Button("Inserisci un piano a mano") { manualPlan() }.frame(minHeight: 44)
+        PrimaryButton(title: "Mostra la stima", icon: "chart.pie.fill") {
+          calculate(intent: target, activity: level)
+        }
+      }.frame(maxWidth: 560).padding(20).frame(maxWidth: .infinity)
+    }.background(Color(uiColor: .systemGroupedBackground))
+      .navigationTitle("I tuoi dati").scrollDismissesKeyboard(.immediately)
   }
 
   private func input(_ title: String, _ unit: String, _ value: Binding<String>, _ id: String) -> some View {
@@ -182,11 +186,21 @@ struct PlanSetup: View {
     }
   }
 
-  private func calculate() {
-    guard let intent, let activity, let coefficient,
-          let years = Int(age.trimmingCharacters(in: .whitespacesAndNewlines)),
-          let cm = NumericInput.parse(height), let kg = NumericInput.parse(weight) else {
-      store.error = "Completa età, altezza, peso e coefficiente della formula."
+  private func calculate(intent: NutritionIntent, activity: GoalPlanner.Activity) {
+    guard let coefficient else {
+      store.error = "Seleziona un coefficiente della formula o scegli il piano manuale."
+      return
+    }
+    guard let years = Int(age.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+      store.error = "Inserisci l’età in anni interi."
+      return
+    }
+    guard let cm = NumericInput.parse(height) else {
+      store.error = "Inserisci l’altezza in centimetri."
+      return
+    }
+    guard let kg = NumericInput.parse(weight) else {
+      store.error = "Inserisci il peso in chilogrammi."
       return
     }
     do {

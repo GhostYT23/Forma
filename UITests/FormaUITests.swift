@@ -66,12 +66,13 @@ final class FormaUITests: XCTestCase {
     reveal(next)
     next.tap()
     XCTAssertTrue(app.navigationBars["I tuoi dati"].waitForExistence(timeout: 5))
-    enter("30", in: "plan-age")
-    enter("175", in: "plan-height")
-    enter("70", in: "plan-weight")
     let option = app.buttons["plan-female"]
     reveal(option)
     option.tap()
+    XCTAssertTrue(option.isSelected, "The coefficient must be selected before entering measurements")
+    enter("30", in: "plan-age")
+    enter("175", in: "plan-height")
+    enter("70", in: "plan-weight")
     let preview = app.buttons["Mostra la stima"]
     reveal(preview)
     preview.tap()
