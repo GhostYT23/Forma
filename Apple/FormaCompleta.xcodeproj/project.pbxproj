@@ -304,8 +304,8 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"MARKETING_VERSION" = "0.2.2";
-				"CURRENT_PROJECT_VERSION" = "4";
+				"MARKETING_VERSION" = "0.2.3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"SUPPORTS_MACCATALYST" = "NO";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma.Widget";
@@ -329,8 +329,8 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"MARKETING_VERSION" = "0.2.2";
-				"CURRENT_PROJECT_VERSION" = "4";
+				"MARKETING_VERSION" = "0.2.3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"SUPPORTS_MACCATALYST" = "NO";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma.Widget";
@@ -397,8 +397,8 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"MARKETING_VERSION" = "0.2.2";
-				"CURRENT_PROJECT_VERSION" = "4";
+				"MARKETING_VERSION" = "0.2.3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"SUPPORTS_MACCATALYST" = "NO";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma";
@@ -423,8 +423,8 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"MARKETING_VERSION" = "0.2.2";
-				"CURRENT_PROJECT_VERSION" = "4";
+				"MARKETING_VERSION" = "0.2.3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"SUPPORTS_MACCATALYST" = "NO";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.Forma";
@@ -511,8 +511,8 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"MARKETING_VERSION" = "0.2.2";
-				"CURRENT_PROJECT_VERSION" = "4";
+				"MARKETING_VERSION" = "0.2.3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"SUPPORTS_MACCATALYST" = "NO";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.FormaUITests";
@@ -533,8 +533,8 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"MARKETING_VERSION" = "0.2.2";
-				"CURRENT_PROJECT_VERSION" = "4";
+				"MARKETING_VERSION" = "0.2.3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"SUPPORTS_MACCATALYST" = "NO";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "it.giacomo.FormaUITests";

@@ -231,6 +231,7 @@ struct SettingsView: View {
       }
       Section("Forma") {
         LabeledContent("Versione", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
+        Link("Licenza di Forma · MIT-NC", destination: URL(string: "https://github.com/GhostYT23/Forma/blob/main/LICENSE")!)
         Link("Guida e metodo di calcolo", destination: URL(string: "https://github.com/GhostYT23/Forma/blob/main/Docs/GUIDA.md")!)
         Link("Privacy", destination: URL(string: "https://github.com/GhostYT23/Forma/blob/main/Docs/PRIVACY.md")!)
         Link("Segnala un problema o proponi un’idea", destination: URL(string: "https://github.com/GhostYT23/Forma/issues/new/choose")!)

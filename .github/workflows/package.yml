@@ -2,12 +2,14 @@ name: Forma release
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v*.*.*']
 permissions:
   contents: read
 
 jobs:
   package:
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Prepare Forma ')
     runs-on: macos-15
     timeout-minutes: 35
     steps:
@@ -44,7 +46,10 @@ jobs:
             for resource in Sources/FormaCore/Resources/*; do
               cmp "$resource" "$(find "$app" -name "$(basename "$resource")" -type f)"
             done
-            cp COPYRIGHT.md THIRD_PARTY_NOTICES.md "$app/"
+            cp LICENSE COPYRIGHT.md THIRD_PARTY_NOTICES.md "$app/"
+            for notice in LICENSE COPYRIGHT.md THIRD_PARTY_NOTICES.md; do
+              cmp "$notice" "$app/$notice"
+            done
             if [[ "$sdk" == iphoneos ]]; then
               ditto "$app" "$RUNNER_TEMP/Payload/Forma.app"
               ditto -c -k --norsrc --keepParent "$RUNNER_TEMP/Payload" "dist/Forma-$version-unsigned.ipa"
@@ -103,5 +108,5 @@ jobs:
           sha256sum --check SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft --title "Forma ${GITHUB_REF_NAME#v}" \
-            --notes "Edizione personale, senza firma Apple. Vedi COPYRIGHT.md e THIRD_PARTY_NOTICES.md." \
+            --notes "Edizione personale, senza firma Apple. Licenza MIT-NC personalizzata. Vedi LICENSE e THIRD_PARTY_NOTICES.md." \
             ./*.ipa ./*.zip SHA256SUMS.txt Forma.png

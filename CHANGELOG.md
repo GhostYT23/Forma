@@ -1,9 +1,15 @@
 # Novità di Forma
 
+## 0.2.3 · build 5
+
+- La nuova licenza MIT-NC consente il riuso non commerciale del materiale originale. Le licenze dei dati USDA e Open Food Facts restano invariate.
+- In Impostazioni puoi consultare la licenza di Forma. L’IPA e il pacchetto per il simulatore includono il testo completo e le attribuzioni.
+- Nessuna modifica al formato del diario o al calcolo degli obiettivi.
+
 ## 0.2.2 · build 4
 
 - Il questionario presenta la scelta del coefficiente prima dei campi numerici. Le righe di scelta rispondono su tutta la superficie e gli avvisi indicano il campo da correggere.
-- Comprende le modifiche delle due anteprime successive al diario originale.
+- Comprende le modifiche delle anteprime 0.2.0 e 0.2.1.
 
 ## 0.2.1 · build 3 · anteprima
 

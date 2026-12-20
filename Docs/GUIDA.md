@@ -4,7 +4,7 @@
 
 ## Installazione
 
-Forma richiede iOS o iPadOS 18 o successivo. Nella [release GitHub](https://github.com/GhostYT23/Forma/releases/latest) trovi i pacchetti dell’edizione personale. Per le condizioni del progetto consulta [Copyright](../COPYRIGHT.md) e [dati di terzi](../THIRD_PARTY_NOTICES.md).
+Forma richiede iOS o iPadOS 18 o successivo. Nella [release GitHub](https://github.com/GhostYT23/Forma/releases/latest) trovi i pacchetti dell’edizione personale. Per le condizioni del progetto consulta [licenza MIT-NC](../LICENSE) e [dati di terzi](../THIRD_PARTY_NOTICES.md).
 
 | File | Destinazione |
 | --- | --- |

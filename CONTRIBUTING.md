@@ -1,6 +1,6 @@
 # Lavorare su Forma
 
-Leggi [copyright](COPYRIGHT.md), [licenze dei dati](THIRD_PARTY_NOTICES.md) e [regole della comunità](CODE_OF_CONDUCT.md). Forma è un progetto portfolio con diritti riservati. Per segnalare problemi o suggerire una modifica usa [Assistenza](.github/SUPPORT.md) con esempi fittizi. Per proporre codice concorda prima l’ambito e i diritti con il titolare.
+Leggi [copyright](COPYRIGHT.md), [licenze dei dati](THIRD_PARTY_NOTICES.md) e [regole della comunità](CODE_OF_CONDUCT.md). Al materiale originale si applica la [licenza MIT-NC personalizzata](LICENSE). Per segnalare problemi o suggerire una modifica usa [Assistenza](.github/SUPPORT.md) con esempi fittizi. Per proporre codice concorda prima l’ambito e i diritti con il titolare.
 
 ## Progetti
 

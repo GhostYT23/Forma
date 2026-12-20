@@ -7,6 +7,7 @@
   <a href="https://github.com/GhostYT23/Forma/releases/latest"><img alt="Ultima release" src="https://img.shields.io/github/v/release/GhostYT23/Forma?color=22654a"></a>
   <a href="https://github.com/GhostYT23/Forma/actions/workflows/ios.yml"><img alt="Controlli Forma" src="https://github.com/GhostYT23/Forma/actions/workflows/ios.yml/badge.svg?branch=main"></a>
   <img alt="iOS 18 o successivo" src="https://img.shields.io/badge/iOS-18%2B-22654a">
+  <a href="LICENSE"><img alt="Licenza MIT-NC personalizzata" src="https://img.shields.io/badge/licenza-MIT--NC-22654a"></a>
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-e85d32">
 </p>
 
@@ -58,4 +59,6 @@ Serve iOS o iPadOS 18 o successivo. Su Mac apri il progetto in Xcode 16 o succes
 
 I dati del questionario usati per il calcolo restano in memoria. Il profilo conserva il nome facoltativo, l’obiettivo e i valori confermati. [Dati e privacy](Docs/PRIVACY.md) · [Sicurezza](SECURITY.md)
 
-Forma è un progetto portfolio con [diritti riservati sul materiale originale](COPYRIGHT.md). Il catalogo USDA è CC0 1.0. Il database derivato da Open Food Facts è ODbL 1.0 con contenuti DbCL 1.0. [Attribuzioni](THIRD_PARTY_NOTICES.md) · [Fonti e preparazione dei dati](Docs/DATA_SOURCES.md)
+La [licenza MIT-NC personalizzata](LICENSE) consente di usare, modificare e distribuire il [materiale originale di Forma](COPYRIGHT.md) per scopi non commerciali. L’uso commerciale richiede un’autorizzazione scritta preventiva.
+
+Il catalogo USDA è CC0 1.0. Il database derivato da Open Food Facts è ODbL 1.0 con contenuti DbCL 1.0. [Attribuzioni](THIRD_PARTY_NOTICES.md) · [Fonti e preparazione dei dati](Docs/DATA_SOURCES.md)
